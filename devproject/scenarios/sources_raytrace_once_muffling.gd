@@ -16,6 +16,8 @@ func setup() -> void:
 	partition = DIM.add_reverb_room_partition(root, "brick")
 	root.listener.global_position = DIM.REVERB_ROOM_LOS_LISTENER
 	await wait_raytraced_by_listener(root.source)
+	# The source is already raytraced after an earlier scenario, so also wait for passes that started after the move, or the raytrace-once source holds a result from behind the wall
+	await wait_raytraced()
 
 func run() -> void:
 	once = spawn_source("RaytraceOnce", root.source.position, 71, true, true, true)

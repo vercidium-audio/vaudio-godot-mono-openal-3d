@@ -26,7 +26,8 @@ public partial class VAWorld
     public vaudio.World world;
     public VAEmitter listener;
 
-    public VALowPassFilter ambientFilter;
+    // TODO - remove ?
+    public VALowPassFilter? ambientFilter;
     public VAReverbEffect listenerReverbEffect;
     internal List<VAGroupedReverbEffect> groupedReverbEffects = [];
 
