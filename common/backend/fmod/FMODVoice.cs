@@ -1,13 +1,13 @@
-// AI-created
+// Human-reviewed
 
 using System.Runtime.InteropServices;
 
 namespace vaudio_godot_mono_openal;
 
-// An FMOD channel, with a THREE_EQ DSP as its muffling filter. Created paused, so it stays Initial until played
 sealed unsafe class FMODVoice : VAVoice
 {
     // Matches the EFX reference frequencies the SDK's GainLF and GainHF describe
+    // TODO - allow the user to customise these
     const float LowCrossover = 250;
     const float HighCrossover = 5000;
 

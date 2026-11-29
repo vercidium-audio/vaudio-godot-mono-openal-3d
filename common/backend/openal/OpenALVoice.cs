@@ -56,8 +56,8 @@ sealed class OpenALVoice(OpenALSource source, uint streamBuffer = 0) : VAVoice
         UpdateFilter(ref directFilter, direct);
         UpdateFilter(ref sendFilter, send);
 
-        // A direct cast passes null through, and throws if another backend's effect is ever passed in
-        Source.SetFilter(((OpenALReverbEffect)reverbEffect)?.Effect, directFilter, sendFilter);
+        var effect = ((OpenALReverbEffect)reverbEffect)?.Effect;
+        Source.SetFilter(effect, directFilter, sendFilter);
     }
 
     static void UpdateFilter(ref ALFilter filter, VALowPassFilter lowPass)

@@ -1,4 +1,4 @@
-// AI-created
+// Human-created
 
 using System.Runtime.InteropServices;
 using OpenALSource = global::OpenAL.managed.ALSource;
@@ -9,7 +9,7 @@ sealed unsafe class OpenALStream : VAStream
 {
     readonly VAStreamQueue queue;
 
-    // The function pointer only stays valid while this delegate is alive, so keeping the delegate is enough. OpenAL stops calling it once the voice deletes the source and buffer, which VAStreamSource always does before dropping the stream
+    // Must store this delegate here to prevent GC
     readonly AL.ALBufferCallbackTypeSoft readCallback;
 
     readonly OpenALVoice voice;

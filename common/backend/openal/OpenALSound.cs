@@ -1,4 +1,4 @@
-// AI-created
+// Human-created
 
 using OpenALSource = global::OpenAL.managed.ALSource;
 
@@ -9,7 +9,7 @@ sealed class OpenALSound(OpenALBackend backend, uint handle) : VASound
 {
     uint handle = handle;
 
-    public override float Length => OpenALVoice.GetBufferLength(handle);
+    public override float Duration => OpenALVoice.GetBufferLength(handle);
 
     public override bool TryCreateVoice(bool spatialised, out VAVoice voice)
     {

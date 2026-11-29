@@ -18,7 +18,7 @@ public abstract class VAVoice : IDisposable
     public abstract void Pause();
     public abstract void Stop();
 
-    /// <summary>The length in seconds of the buffer the voice plays, or 0 if unknown (e.g. a stream). Not how long the voice has been playing for</summary>
+    /// <summary>The length in seconds of the buffer the voice plays, or 0 if unknown (e.g. a stream).</summary>
     public abstract float BufferLength { get; }
 
     /// <summary>Seconds into the sound</summary>
@@ -64,8 +64,8 @@ public abstract class VAStream
 /// </summary>
 public abstract class VASound : IDisposable
 {
-    /// <summary>The length in seconds</summary>
-    public abstract float Length { get; }
+    /// <summary>The duration of the sound in seconds</summary>
+    public abstract float Duration { get; }
 
     /// <summary>Fails when the backend is out of voices</summary>
     public abstract bool TryCreateVoice(bool spatialised, out VAVoice voice);
