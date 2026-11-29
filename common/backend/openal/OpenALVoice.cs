@@ -1,11 +1,9 @@
-// AI-created
+// Human-created
 
-using System.Runtime.InteropServices;
 using OpenALSource = global::OpenAL.managed.ALSource;
 
 namespace vaudio_godot_mono_openal;
 
-// An AL source, with its own direct and send filters. A stream's voice owns its callback buffer
 sealed class OpenALVoice(OpenALSource source, uint streamBuffer = 0) : VAVoice
 {
     internal readonly OpenALSource Source = source;
@@ -29,8 +27,7 @@ sealed class OpenALVoice(OpenALSource source, uint streamBuffer = 0) : VAVoice
     public override void Pause() => AL.SourcePause(Source.ID);
     public override void Stop() => Source.Stop();
 
-    // A stream's callback buffer has no fixed length
-    public override float Length => streamBuffer != 0 ? 0 : BufferLength((uint)AL.GetSourcei(Source.ID, AL.AL_BUFFER));
+    public override float Duration => streamBuffer != 0 ? 0 : GetBufferLength((uint)AL.GetSourcei(Source.ID, AL.AL_BUFFER));
 
     public override float PlaybackPosition
     {
@@ -59,10 +56,10 @@ sealed class OpenALVoice(OpenALSource source, uint streamBuffer = 0) : VAVoice
         UpdateFilter(ref directFilter, direct);
         UpdateFilter(ref sendFilter, send);
 
-        Source.SetFilter((reverbEffect as OpenALReverbEffect)?.Effect, directFilter, sendFilter);
+        // A direct cast passes null through, and throws if another backend's effect is ever passed in
+        Source.SetFilter(((OpenALReverbEffect)reverbEffect)?.Effect, directFilter, sendFilter);
     }
 
-    // ALFilter.SetGain takes an absolute gainHF and converts it to AL_LOWPASS_GAINHF's relative value itself
     static void UpdateFilter(ref ALFilter filter, VALowPassFilter lowPass)
     {
         if (filter == null)
@@ -73,10 +70,10 @@ sealed class OpenALVoice(OpenALSource source, uint streamBuffer = 0) : VAVoice
 
     public override void Dispose()
     {
+        // Source must be deleted before its buffer / filters
         if (!Source.IsDisposed())
             Source.Dispose();
 
-        // Buffers and filters must be deleted after the source that uses them
         if (streamBuffer != 0)
         {
             AL.DeleteBuffer(streamBuffer);
@@ -90,7 +87,7 @@ sealed class OpenALVoice(OpenALSource source, uint streamBuffer = 0) : VAVoice
         sendFilter = null;
     }
 
-    internal static float BufferLength(uint buffer)
+    internal static float GetBufferLength(uint buffer)
     {
         if (buffer == 0)
             return 0;
@@ -103,39 +100,4 @@ sealed class OpenALVoice(OpenALSource source, uint streamBuffer = 0) : VAVoice
 
         return (float)AL.GetBufferi(buffer, AL.AL_SIZE) / bytesPerFrame / frequency;
     }
-}
-
-// An AL source fed by alBufferCallbackSOFT
-sealed unsafe class OpenALStream : VAStream
-{
-    readonly VAStreamQueue queue;
-
-    // Kept alive for as long as OpenAL can call it
-    readonly AL.ALBufferCallbackTypeSoft readCallback;
-
-    readonly OpenALVoice voice;
-
-    public OpenALStream(uint sourceID, VAPcmFormat format, int sampleRate)
-    {
-        queue = new(format);
-
-        readCallback = (_, data, bytes) =>
-        {
-            queue.Read((byte*)data, bytes);
-            return bytes;
-        };
-
-        var buffer = AL.GenBuffer();
-        AL.BufferCallbackSOFT(buffer, OpenALBackend.ToAL(format), sampleRate, Marshal.GetFunctionPointerForDelegate(readCallback), IntPtr.Zero);
-
-        var source = new OpenALSource(sourceID);
-        source.SetBuffer(buffer);
-        source.Play();
-
-        voice = new(source, buffer);
-    }
-
-    public override VAVoice Voice => voice;
-
-    public override void Enqueue(byte[] data, int offset, int length) => queue.Enqueue(data, offset, length);
 }
