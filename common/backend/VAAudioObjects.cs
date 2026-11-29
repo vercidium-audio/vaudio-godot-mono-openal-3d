@@ -18,8 +18,8 @@ public abstract class VAVoice : IDisposable
     public abstract void Pause();
     public abstract void Stop();
 
-    /// <summary>The sound's length in seconds, or 0 if unknown (e.g. a stream)</summary>
-    public abstract float Length { get; }
+    /// <summary>The length in seconds of the buffer the voice plays, or 0 if unknown (e.g. a stream). Not how long the voice has been playing for</summary>
+    public abstract float BufferLength { get; }
 
     /// <summary>Seconds into the sound</summary>
     public abstract float PlaybackPosition { get; set; }

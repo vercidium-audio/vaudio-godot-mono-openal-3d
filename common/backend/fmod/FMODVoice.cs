@@ -131,7 +131,7 @@ sealed unsafe class FMODVoice : VAVoice
         channel.clearHandle();
     }
 
-    public override float Length => length;
+    public override float Duration => length;
 
     public override float PlaybackPosition
     {
