@@ -16,6 +16,11 @@ func _init() -> void:
 	backend_smoke = true
 
 func run() -> void:
+	# Only the Windows x64 PC has a real microphone. The other machines' capture devices are virtual, and stop_capture there doesn't reliably stop the stream
+	if OS.get_name() != "Windows" or Engine.get_architecture_name() != "x86_64":
+		skip("only runs on Windows x64, the only machine with a microphone")
+		return
+
 	input = VA.create_node(root.world, "VAInputStreamSource")
 	input.name = "CaptureInput"
 
