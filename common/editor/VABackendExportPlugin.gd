@@ -1,4 +1,4 @@
-# AI-created
+# Human-reviewed
 
 @tool
 extends EditorExportPlugin
@@ -6,7 +6,9 @@ extends EditorExportPlugin
 const VAOpenALLibrary = preload("VAOpenALLibrary.gd")
 const VAProjectSettings = preload("VAProjectSettings.gd")
 
-# Ships the selected audio backend's library beside the exported executable, where the backend loads it from. OpenAL: the addon's OpenAL Soft, plus the audio/vaudio/openal_hrtf_folder .mhr files (they aren't Godot resources, so exports skip them unless they're added to the include filter by hand). FMOD: the user's own FMOD library, since vaudio doesn't ship FMOD
+# Ships the selected audio backend's library beside the exported executable, where the backend loads it from.
+# OpenAL: the addon's OpenAL Soft, plus the .mhr files in audio/vaudio/openal_hrtf_folder (they aren't Godot resources, so exports skip them unless they're added to the include filter by hand).
+# FMOD: the user's own FMOD library, since vaudio doesn't ship FMOD
 
 func _get_name() -> String:
 	return "VABackendExportPlugin"
@@ -81,4 +83,4 @@ func _export_fmod(features: PackedStringArray) -> void:
 			add_shared_object(candidate, PackedStringArray(), "")
 			return
 
-	push_warning("[vaudio] The FMOD library %s wasn't found, so it isn't in the export. Copy it from the FMOD Engine (FMOD Studio API) 2.03.x install beside the exported game's executable, or the game will have no audio. Searched: %s" % [library_name, ", ".join(candidates)])
+	push_warning("[vaudio] The FMOD library %s wasn't found, so it isn't included in the export. Copy it from the FMOD Engine (FMOD Studio API) 2.03.x install beside the exported game's executable, or the game will have no audio. Searched: %s" % [library_name, ", ".join(candidates)])
