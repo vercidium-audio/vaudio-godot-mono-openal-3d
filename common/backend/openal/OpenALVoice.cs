@@ -27,8 +27,7 @@ sealed class OpenALVoice(OpenALSource source, uint streamBuffer = 0) : VAVoice
     public override void Pause() => AL.SourcePause(Source.ID);
     public override void Stop() => Source.Stop();
 
-    // TODO - rename to Duration
-    public override float BufferLength => streamBuffer != 0 ? 0 : GetBufferLength((uint)AL.GetSourcei(Source.ID, AL.AL_BUFFER));
+    public override float Duration => streamBuffer != 0 ? 0 : GetBufferLength((uint)AL.GetSourcei(Source.ID, AL.AL_BUFFER));
 
     public override float PlaybackPosition
     {

@@ -64,10 +64,6 @@ public partial class VAWorld
         if (listener == null)
             return;
 
-        // Update ambient gain
-        if (listener.AmbientFilter != null)
-            ambientFilter = new VALowPassFilter(listener.AmbientFilter.GainLF, listener.AmbientFilter.GainHF);
-
         // Copy raytraced EAX results to the reverb effects
         if (listener.EAX != null)
             listenerReverbEffect?.SetParams(listener.EAX, 1, Vector3.Zero, Vector3.Zero);
@@ -106,8 +102,6 @@ public partial class VAWorld
 
     void OnDeviceDestroyed()
     {
-        ambientFilter = null;
-
         listenerReverbEffect?.Dispose();
         listenerReverbEffect = null;
 

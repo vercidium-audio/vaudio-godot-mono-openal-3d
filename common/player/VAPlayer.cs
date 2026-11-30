@@ -208,7 +208,7 @@ public partial class VAPlayer
 
     static void SeekVoice(VAVoice voice, float seconds)
     {
-        var length = voice.BufferLength;
+        var length = voice.Duration;
 
         if (length <= 0)
             return;

@@ -1,4 +1,4 @@
-// Human-created
+// Human-reviewed
 
 namespace vaudio_godot_mono_openal;
 
@@ -56,8 +56,8 @@ public partial class VASourceAmbient
 
     public override bool Play(float startTime)
     {
-        // Don't play until we've raytraced once, and the listener's reverb has its first EAX, so it never starts in the backend's default reverb
-        if (vercidiumAudio?.ambientFilter == null || (UseListenerReverb && !vercidiumAudio.IsListenerReverbReady()))
+        // Don't play until the listener has its first ambient filter, and the listener's reverb has its first EAX, so it never starts in the backend's default reverb
+        if (vercidiumAudio?.listener is not { IsAmbientFilterReady: true } || (UseListenerReverb && !vercidiumAudio.IsListenerReverbReady()))
             return false;
 
         if (UseListenerReverb)
@@ -82,12 +82,11 @@ public partial class VASourceAmbient
             warnedNoAmbience = true;
         }
 
-        // Ensure VAWorld is available
-        if (vercidiumAudio?.ambientFilter is not VALowPassFilter ambientFilter)
+        if (listener is not { IsAmbientFilterReady: true })
             return;
 
         reverbEffect = UseListenerReverb ? vercidiumAudio.listenerReverbEffect : null;
-        UpdateFilter(ambientFilter.GainLF, ambientFilter.GainHF);
+        UpdateFilter(listener.GetAmbientFilterGainLF(), listener.GetAmbientFilterGainHF());
 
         if (!played)
         {
