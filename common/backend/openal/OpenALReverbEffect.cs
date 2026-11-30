@@ -5,16 +5,29 @@ namespace vaudio_godot_mono_openal;
 // An EFX EAX reverb effect in an auxiliary effect slot
 sealed class OpenALReverbEffect : VAReverbEffect
 {
-    internal ALReverbEffect Effect { get; private set; } = new();
+    internal ALReverbEffect Effect { get; private set; }
 
-    // Silent until SetParams writes its slot gain with the first EAX, so nothing plays through OpenAL's default reverb
-    public OpenALReverbEffect() => AL.AuxiliaryEffectSlotf(Effect.effectSlotID, AL.AL_EFFECTSLOT_GAIN, 0);
+    public OpenALReverbEffect() => Recreate();
 
     public override bool IsValid => Effect != null && Effect.effectSlotID != 0;
+
+    // Silent until SetParams writes its slot gain with the first EAX, so nothing plays through OpenAL's default reverb
+    internal override void Recreate()
+    {
+        Effect?.Dispose();
+        Effect = new();
+        AL.AuxiliaryEffectSlotf(Effect.effectSlotID, AL.AL_EFFECTSLOT_GAIN, 0);
+    }
+
+    internal override void Release() => Dispose();
 
     public override void SetParams(vaudio.EAXReverb eax, float gain, Vector3 reflectionsPan, Vector3 lateReverbPan)
     {
         var effect = Effect;
+
+        // Released while the device is recreated
+        if (effect == null)
+            return;
 
         effect.gain = 1f;
 

@@ -160,13 +160,19 @@ public partial class VAStreamSource : VARaytracedSource
             streamReady = true;
     }
 
-    public override void OnDeviceDestroyed()
+    // The stream stays open across a full device recreation. Audio pushed before it is lost
+    protected override void ReleaseVoices()
     {
-        // base already disposes the stream's voice via `voices`, which closes the stream
-        base.OnDeviceDestroyed();
+        // base disposes the stream's voice via `voices`, which deletes its buffer
+        base.ReleaseVoices();
         stream = null;
-        streamOpen = false;
-        stoppedByBounds = false;
+    }
+
+    // A stream silenced by the bounds is restarted by ApplyBoundsRules once it's back inside
+    protected override void RecreateVoices()
+    {
+        if (streamOpen && !stoppedByBounds && !StartSound())
+            LogWarning($"{Name}: The stream failed to create its sound after the audio device was recreated");
     }
 
     static readonly StringName[] hiddenProperties =

@@ -2,6 +2,26 @@
 
 namespace vaudio_godot_mono_openal;
 
+// Implemented by nodes that own backend objects. When the device is fully recreated (or shut down), every voice, sound and reverb effect becomes invalid, so owners release them while the old device still exists and rebuild them once the new one is open. Voices are released before effects, since an effect can't be deleted while a voice still sends to it, and effects come back before voices restart
+internal interface IVADeviceListener
+{
+    void ReleaseVoices()
+    {
+    }
+
+    void ReleaseEffects()
+    {
+    }
+
+    void RecreateEffects()
+    {
+    }
+
+    void RecreateVoices()
+    {
+    }
+}
+
 public static partial class VAAudioBackend
 {
     // Callbacks for when the device is destroyed (e.g. when switching audio devices)
@@ -9,6 +29,37 @@ public static partial class VAAudioBackend
 
     // Callbacks for when the device is recreated (e.g. after switching audio devices)
     static HashSet<Action> OnDeviceRecreatedCallbacks = [];
+
+    // Nodes register when they enter the tree and unregister when freed, so ones removed from the tree still release their objects. A list so the order is stable, locked since scenes can be instantiated on a loader thread
+    static readonly List<IVADeviceListener> DeviceListeners = [];
+    static readonly object DeviceListenersLock = new();
+
+    internal static void AddDeviceListener(IVADeviceListener listener)
+    {
+        lock (DeviceListenersLock)
+        {
+            if (!DeviceListeners.Contains(listener))
+                DeviceListeners.Add(listener);
+        }
+    }
+
+    internal static void RemoveDeviceListener(IVADeviceListener listener)
+    {
+        lock (DeviceListenersLock)
+            DeviceListeners.Remove(listener);
+    }
+
+    // A copy, since a callback may add or remove listeners
+    static void NotifyDeviceListeners(Action<IVADeviceListener> callback)
+    {
+        IVADeviceListener[] listeners;
+
+        lock (DeviceListenersLock)
+            listeners = [.. DeviceListeners];
+
+        foreach (var listener in listeners)
+            callback(listener);
+    }
 
     /// <summary>
     /// Register a callback to be invoked when the audio device is destroyed.
@@ -56,33 +107,29 @@ public static partial class VAAudioBackend
         OnDeviceRecreatedCallbacks.Remove(callback);
     }
 
-    static void DestroyAllAudioSources(Node root)
-    {
-        foreach (var child in root.GetChildren())
-        {
-            if (child is VAPlayer source)
-                source.OnDeviceDestroyed();
-
-            DestroyAllAudioSources(child);
-        }
-    }
-
     // Releases everything that lives on the device, before the backend destroys it
     static void OnDeviceDestroying()
     {
         CancelLoadingSounds();
 
-        DestroyAllAudioSources(((SceneTree)Engine.GetMainLoop()).Root);
+        NotifyDeviceListeners(listener => listener.ReleaseVoices());
+        NotifyDeviceListeners(listener => listener.ReleaseEffects());
 
-        // Invoke device destroyed callbacks (e.g. for cleaning up reverb effects)
-        foreach (var callback in OnDeviceDestroyedCallbacks)
+        Action[] callbacks = [.. OnDeviceDestroyedCallbacks];
+
+        foreach (var callback in callbacks)
             callback.Invoke();
     }
 
     static void OnDeviceRecreated()
     {
-        // Invoke device recreated callbacks (e.g. for recreating reverb effects)
-        foreach (var callback in OnDeviceRecreatedCallbacks)
+        NotifyDeviceListeners(listener => listener.RecreateEffects());
+
+        Action[] callbacks = [.. OnDeviceRecreatedCallbacks];
+
+        foreach (var callback in callbacks)
             callback.Invoke();
+
+        NotifyDeviceListeners(listener => listener.RecreateVoices());
     }
 }

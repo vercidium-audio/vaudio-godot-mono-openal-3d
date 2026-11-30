@@ -206,6 +206,10 @@ static func active_hrtf(world: Node) -> String:
 static func set_hrtf_enabled(world: Node, value: bool) -> bool:
 	return world.get_script().SetHrtfEnabled(value)
 
+# Fully recreates the output device, like a device switch that can't reopen in place
+static func recreate_device(world: Node) -> bool:
+	return world.get_script().RecreateDevice()
+
 # The global mix settings the audio backend is using, keyed by the VAWorld property they come from in snake_case, e.g. "doppler_scale"
 static func backend_settings(world: Node) -> Dictionary:
 	var settings := {}

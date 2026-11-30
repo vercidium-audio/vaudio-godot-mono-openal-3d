@@ -27,6 +27,9 @@ public partial class VAPlayer
             return;
 
         VAAudioBackend.Ensure();
+
+        // Until freed, so a player removed from the tree still releases its voices
+        VAAudioBackend.AddDeviceListener(this);
     }
 
     public override void _Ready()
@@ -69,6 +72,9 @@ public partial class VAPlayer
     public override void _Notification(int what)
     {
         if (what == NotificationPredelete)
+        {
+            VAAudioBackend.RemoveDeviceListener(this);
             DisposeVoices();
+        }
     }
 }

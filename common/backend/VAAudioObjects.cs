@@ -85,6 +85,15 @@ public abstract class VAReverbEffect : IDisposable
     public abstract void SetParams(vaudio.EAXReverb eax, float gain, Vector3 reflectionsPan, Vector3 lateReverbPan);
 
     public abstract void Dispose();
+
+    // Frees the backend's effect before its device is destroyed, then recreates it (silent until the next SetParams) on the new device. In place, since sources and emitters hold references to this object
+    internal virtual void Release()
+    {
+    }
+
+    internal virtual void Recreate()
+    {
+    }
 }
 
 /// <summary>

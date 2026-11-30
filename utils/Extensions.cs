@@ -1,4 +1,4 @@
-// Human-created
+// AI-created
 
 global using static vaudio_godot_mono_openal.Extensions;
 global using static vaudio_godot_mono_openal.GlobalHelpers;
@@ -25,7 +25,4 @@ internal static class Extensions
             origin.X, origin.Y, origin.Z, 1f
         );
     }
-
-    public static void RegisterDeviceRecreatedCallback(Action callback) => VAAudioBackend.RegisterDeviceRecreatedCallback(callback);
-    public static void RegisterDeviceDestroyedCallback(Action callback) => VAAudioBackend.RegisterDeviceDestroyedCallback(callback);
 }

@@ -31,9 +31,6 @@ public partial class VASourceAmbient
         cancelWaitForVAWorld?.Invoke();
         cancelWaitForVAWorld = null;
 
-        if (!Engine.IsEditorHint())
-            VAAudioBackend.UnregisterDeviceRecreatedCallback(OnDeviceRecreated);
-
         base._ExitTree();
     }
 
@@ -41,9 +38,6 @@ public partial class VASourceAmbient
     {
         if (Engine.IsEditorHint())
             return;
-
-        // Register for a callback to re-play sounds when changing devices
-        RegisterDeviceRecreatedCallback(OnDeviceRecreated);
 
         base._Ready();
     }
@@ -92,28 +86,5 @@ public partial class VASourceAmbient
         {
             played = Play();
         }
-    }
-
-    void OnDeviceRecreated()
-    {
-        // Re-play if we were playing before the device was destroyed
-        if (_wasPlayingBeforeDeviceDestroyed)
-        {
-            _wasPlayingBeforeDeviceDestroyed = false;
-            Play();
-        }
-    }
-
-    bool _wasPlayingBeforeDeviceDestroyed;
-
-    public override void OnDeviceDestroyed()
-    {
-        // Track if we were playing so we can re-play after device recreation
-        _wasPlayingBeforeDeviceDestroyed = played && Looping;
-
-        // Reset played state since sources are being destroyed
-        played = false;
-
-        base.OnDeviceDestroyed();
     }
 }

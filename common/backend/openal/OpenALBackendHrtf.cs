@@ -171,8 +171,7 @@ public sealed unsafe partial class OpenALBackend
             LogWarning($"Failed to reset the OpenAL device (ALC error {ALDevice.GetErrorALC()}) - falling back to full device recreation");
         }
 
-        RecreateDeviceFully();
-        return IsInitialised;
+        return RecreateDevice();
     }
 
     // OpenAL Soft searches ALSOFT_LOCAL_PATH for .mhr files every time it enumerates HRTFs, so pointing it at the project's HRTF folder makes those files show up alongside its built-in HRTF

@@ -1,4 +1,4 @@
-// Human-reviewed
+// AI-created
 
 namespace vaudio_godot_mono_openal;
 
@@ -62,12 +62,11 @@ public partial class VAWorld
         world.AirAbsorption.Temperature = Temperature;
         world.AirAbsorption.Pressure = Pressure;
 
-        // Create reverb effects
-        OnDeviceRecreated();
+        // Kept when re-entering the tree, since sources hold references to it
+        listenerReverbEffect ??= VAAudioBackend.Backend?.CreateReverbEffect();
 
-        // Register for device destroyed/recreated callbacks to clean up and recreate reverb effects
-        RegisterDeviceRecreatedCallback(OnDeviceRecreated);
-        RegisterDeviceDestroyedCallback(OnDeviceDestroyed);
+        // Releases and recreates the reverb effects across a full device recreation, until this node is freed
+        VAAudioBackend.AddDeviceListener(this);
 
         // Wait a frame for the scene to be fully loaded
         CallDeferred(nameof(InitializeScene));
@@ -77,6 +76,9 @@ public partial class VAWorld
 
     public override void _Notification(int what)
     {
+        if (what == NotificationPredelete)
+            VAAudioBackend.RemoveDeviceListener(this);
+
         if (what != NotificationTransformChanged)
             return;
 
@@ -123,9 +125,6 @@ public partial class VAWorld
     {
         if (Engine.IsEditorHint())
             return;
-
-        VAAudioBackend.UnregisterDeviceDestroyedCallback(OnDeviceDestroyed);
-        VAAudioBackend.UnregisterDeviceRecreatedCallback(OnDeviceRecreated);
 
         if (listeningToTree)
         {

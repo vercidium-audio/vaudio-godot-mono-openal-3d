@@ -106,47 +106,46 @@ public sealed partial class OpenALBackend
         if (!ALDevice.HasExtension(DisconnectExtension) || ALDevice.GetIntegerALC(AL.ALC_CONNECTED) != 0)
             return true;
 
-        LogWarning("The audio output device was disconnected, recreating it");
-
-        try
-        {
-            RecreateDeviceFully();
-            return true;
-        }
-        catch (Exception e)
-        {
-            LogError($"Failed to recreate the audio output device after it was disconnected: {e.Message}");
-            return false;
-        }
+        LogWarning("The audio output device was disconnected, reopening it");
+        return ReopenOrRecreateDevice();
     }
 
-    void RecreateDevice()
+    // Reopening in place keeps every AL object valid, unlike the full recreation fallback
+    bool ReopenOrRecreateDevice()
     {
         // Don't create OpenAL devices when changing properties in the editor
         if (!IsInitialised)
-            return;
+            return false;
 
-        // Try a quick device reopen first
         if (ALDevice.Reopen(string.IsNullOrEmpty(_outputDeviceName) ? null : _outputDeviceName, BuildAttribs()))
-            return;
+            return true;
 
-        RecreateDeviceFully();
+        return RecreateDevice();
     }
 
-    void RecreateDeviceFully()
+    public override bool RecreateDevice()
     {
-        DestroyDevice();
-        CreateDeviceAndContext();
+        try
+        {
+            DestroyDevice();
+            CreateDeviceAndContext();
+        }
+        catch (Exception e)
+        {
+            LogError($"Failed to recreate the audio output device: {e.Message}");
+            return false;
+        }
 
         // Re-play sounds that were playing before the device changed/disconnected
         RaiseDeviceRecreated();
+        return true;
     }
 
     public override void SetOutputDevice(string name)
     {
         EnsureSettingsRead();
         _outputDeviceName = name;
-        RecreateDevice();
+        ReopenOrRecreateDevice();
     }
 
     public override string[] GetOutputDevices() => [.. AL.GetStringList(IntPtr.Zero, AL.ALC_ALL_DEVICES_SPECIFIER)];

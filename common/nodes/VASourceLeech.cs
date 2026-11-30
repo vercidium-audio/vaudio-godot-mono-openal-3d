@@ -47,19 +47,6 @@ public partial class VASourceLeech
             LogWarning($"{Name}: This source will never play. VASourceLeech nodes can't be a child of a VAListener node. Use a VASourceRelative instead.");
             return;
         }
-
-        // Register for a callback to re-play sounds when changing devices
-        RegisterDeviceRecreatedCallback(OnDeviceRecreated);
-    }
-
-    void OnDeviceRecreated()
-    {
-        // Re-play if we were playing before the device was destroyed
-        if (_wasPlayingBeforeDeviceDestroyed)
-        {
-            _wasPlayingBeforeDeviceDestroyed = false;
-            Play();
-        }
     }
 
     // Autoplay waits for the parent emitter to be ready to play and inside the bounds
@@ -110,31 +97,10 @@ public partial class VASourceLeech
         UpdateFilter(emitter.MufflingGainLF, emitter.MufflingGainHF, true);
     }
 
-    bool _wasPlayingBeforeDeviceDestroyed = false;
-
-    public override void OnDeviceDestroyed()
-    {
-        // Track if we were playing so we can re-play after device recreation
-        _wasPlayingBeforeDeviceDestroyed = playback.AutoplayDone && Looping;
-
-        // Reset played state since sources are being destroyed
-        playback.AutoplayDone = false;
-
-        base.OnDeviceDestroyed();
-    }
-
     public override void _ExitTree()
     {
-        if (Engine.IsEditorHint())
-        {
-            base._ExitTree();
-            return;
-        }
-
-        // Unregister the device recreated callback (only registered when not in editor)
-        VAAudioBackend.UnregisterDeviceRecreatedCallback(OnDeviceRecreated);
-
-        emitter = null;
+        if (!Engine.IsEditorHint())
+            emitter = null;
 
         base._ExitTree();
     }

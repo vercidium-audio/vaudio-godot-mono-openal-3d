@@ -2,7 +2,7 @@
 
 namespace vaudio_godot_mono_openal;
 
-public partial class VAWorld
+public partial class VAWorld : IVADeviceListener
 {
     // Grouped reverb effects are only created once reverb updates with a listener
     void WarnMissingGroupedEAX(string emitterName, int groupedEAXIndex)
@@ -94,20 +94,20 @@ public partial class VAWorld
         }
     }
 
-    void OnDeviceRecreated()
+    // Released and recreated in place across a full device recreation, since sources and emitters hold references to them
+    void IVADeviceListener.ReleaseEffects()
     {
-        // The effects belong to the device, so they're created again with it
-        listenerReverbEffect = VAAudioBackend.Backend?.CreateReverbEffect();
-    }
-
-    void OnDeviceDestroyed()
-    {
-        listenerReverbEffect?.Dispose();
-        listenerReverbEffect = null;
+        listenerReverbEffect?.Release();
 
         foreach (var grouped in groupedReverbEffects)
-            grouped.Effect.Dispose();
+            grouped.Effect.Release();
+    }
 
-        groupedReverbEffects.Clear();
+    void IVADeviceListener.RecreateEffects()
+    {
+        listenerReverbEffect?.Recreate();
+
+        foreach (var grouped in groupedReverbEffects)
+            grouped.Effect.Recreate();
     }
 }

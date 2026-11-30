@@ -3,7 +3,7 @@
 namespace vaudio_godot_mono_openal;
 
 // Base type (Node2D/Node3D) and [Tool] are declared per-addon in VAPlayerBase.cs.
-public partial class VAPlayer
+public partial class VAPlayer : IVADeviceListener
 {
     protected List<VAVoice> voices = [];
 
@@ -298,11 +298,26 @@ public partial class VAPlayer
         voices.Clear();
     }
 
-    public virtual void OnDeviceDestroyed()
-    {
-        DisposeVoices();
+    // Whether a looping sound was playing when the device was destroyed, so RecreateVoices() plays it again
+    bool restartAfterRecreate;
 
-        // The effect belongs to the old device
-        reverbEffect = null;
+    void IVADeviceListener.ReleaseVoices() => ReleaseVoices();
+    void IVADeviceListener.RecreateVoices() => RecreateVoices();
+
+    // A full device recreation destroys every voice, so they're released first. A paused looping sound comes back paused, since Play() applies StreamPaused
+    protected virtual void ReleaseVoices()
+    {
+        restartAfterRecreate = Looping && HasSound();
+        DisposeVoices();
+    }
+
+    // Only looping sounds restart. Their streams are decoded and uploaded again, so Play() keeps retrying from _Process until they're ready
+    protected virtual void RecreateVoices()
+    {
+        if (!restartAfterRecreate)
+            return;
+
+        restartAfterRecreate = false;
+        Play();
     }
 }

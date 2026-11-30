@@ -14,6 +14,8 @@ public partial class VAWorld
     public static bool SetHrtfEnabled(bool value) => VAAudioBackend.SetHrtfEnabled(value);
     public static bool GetHrtfEnabled() => VAAudioBackend.GetHrtfEnabled();
 
+    public static bool RecreateDevice() => VAAudioBackend.RecreateDevice();
+
     // How many audio backend errors have been logged since the game started
     public static int GetBackendErrorCount() => VAAudioBackend.ErrorCount;
 

@@ -135,6 +135,10 @@ public abstract class VAAudioBackendBase
     /// <summary>Switch to the provided output device, or system default if empty</summary>
     public abstract void SetOutputDevice(string name);
 
+    /// <summary>Closes and reopens the output device, invalidating every voice, sound and reverb effect. </summary>
+    /// <returns>Returns false if the backend doesn't support it or it failed</returns>
+    public virtual bool RecreateDevice() => false;
+
     public abstract string[] GetCaptureDevices();
 
     // TODO - can we make this 'editor-only', (wrap it in #if EDITOR?) so it's excluded from published games?

@@ -121,6 +121,11 @@ public static partial class VAAudioBackend
     /// </summary>
     public static void SetOutputDevice(string deviceName) => Backend?.SetOutputDevice(deviceName == DefaultDeviceLabel ? "" : deviceName ?? "");
 
+    /// <summary>
+    /// Closes and reopens the output device, which restarts looping sounds and open streams but stops every other sound. Mainly for testing the fallback SetOutputDevice() uses when the device can't be switched in place. Returns false if the backend doesn't support it or the device failed to reopen
+    /// </summary>
+    public static bool RecreateDevice() => Backend?.RecreateDevice() ?? false;
+
     // Fills the audio/vaudio/output_device dropdown and the backend's own setting dropdowns. Called by the editor plugin
     public static void RefreshDeviceLists()
     {
