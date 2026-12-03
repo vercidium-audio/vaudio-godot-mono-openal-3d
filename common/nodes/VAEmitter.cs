@@ -269,8 +269,8 @@ public partial class VAEmitter
         }
     }
 
-    // The listener has raytraced it and, if waitForOwnEAX, it has cast its own reverb rays for grouped EAX
-    bool HasListenerResults(bool waitForOwnEAX)
+    // The listener has raytraced it and, if waitForOwnReverb, it has cast its own reverb rays for grouped reverb
+    bool HasListenerResults(bool waitForOwnReverb)
     {
         var listener = vercidiumAudio?.listener;
 
@@ -281,18 +281,18 @@ public partial class VAEmitter
         if (!raytraceOnceRemoved && !listener.HasRaytracedTarget(this))
             return false;
 
-        // Its grouped EAX slot, and so its reverb effect, isn't known until it casts its own reverb rays
-        return !(waitForOwnEAX && emitter.AffectsGroupedEAX && IsWaitingForEAX());
+        // Its grouped reverb slot, and so its reverb effect, isn't known until it casts its own reverb rays
+        return !(waitForOwnReverb && emitter.AffectsGroupedReverb && IsWaitingForReverb());
     }
 
-    // Casts reverb rays but has no EAX yet
-    internal bool IsWaitingForEAX() => emitter != null && emitter.ReverbEnabled && emitter.EAX == null;
+    // Casts reverb rays but has no reverb yet
+    internal bool IsWaitingForReverb() => emitter != null && emitter.ReverbEnabled && emitter.Reverb == null;
 
-    // Sent to the listener's reverb effect (see VAWorld.GetReverbEffect), which has no EAX yet
-    bool IsWaitingForListenerReverb() => UseListenerReverb && !(AffectsGroupedEAX && GroupedEAXIndex >= 0) && !vercidiumAudio.IsListenerReverbReady();
+    // Sent to the listener's reverb effect (see VAWorld.GetReverbEffect), which has no reverb yet
+    bool IsWaitingForListenerReverb() => UseListenerReverb && !(AffectsGroupedReverb && GroupedReverbIndex >= 0) && !vercidiumAudio.IsListenerReverbReady();
 
     /// <summary>
-    /// True once this emitter has cast its own rays and the listener has raytraced it. Sources don't play until this is true. Inside the bounds it also waits for its own grouped EAX, and with <see cref="UseListenerReverb"/> for the listener's first EAX, neither of which exist outside them
+    /// True once this emitter has cast its own rays and the listener has raytraced it. Sources don't play until this is true. Inside the bounds it also waits for its own grouped reverb, and with <see cref="UseListenerReverb"/> for the listener's first reverb, neither of which exist outside them
     /// </summary>
     public bool IsReadyToPlay
     {
@@ -387,10 +387,9 @@ public partial class VAEmitter
     }
 
     // Shortcuts
-    public vaudio.ProcessedReverb ProcessedReverb => emitter.ProcessedReverb;
-    public vaudio.EAXReverb EAX => emitter.EAX;
+    public vaudio.Reverb Reverb => emitter.Reverb;
     public vaudio.LowPassFilter AmbientFilter => emitter.AmbientFilter;
-    public int GroupedEAXIndex => emitter?.GroupedEAXIndex ?? -1;
+    public int GroupedReverbIndex => emitter?.GroupedReverbIndex ?? -1;
 
     public bool IsAmbientFilterReady => Raytraced && AmbientFilter != null;
     public float GetAmbientFilterGainLF() => AmbientFilter?.GainLF ?? 1.0f;

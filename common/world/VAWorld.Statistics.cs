@@ -14,10 +14,10 @@ public partial class VAWorld
     int raytraceCount;
     public int GetRaytraceCount() => raytraceCount;
 
-    public int GetGroupedEAXCount() => world?.GroupedEAX.Count ?? 0;
-    public float GetGroupedEAXGainLF(int index) => world.GroupedEAX[index].GainLF;
-    public float GetGroupedEAXGainHF(int index) => world.GroupedEAX[index].GainHF;
-    public float GetGroupedEAXDecayTime(int index) => world.GroupedEAX[index].DecayTime;
+    public int GetGroupedReverbCount() => world?.GroupedReverb.Count ?? 0;
+    public float GetGroupedReverbGainLF(int index) => world.GroupedReverb[index].GainLF;
+    public float GetGroupedReverbGainHF(int index) => world.GroupedReverb[index].GainHF;
+    public float GetGroupedReverbDecayTime(int index) => world.GroupedReverb[index].DecayTime;
 
     /// <summary>
     /// Exports all world settings, materials, primitives, and emitters to a binary file (dev build only). Returns false if the export failed

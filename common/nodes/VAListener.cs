@@ -10,7 +10,7 @@ public partial class VAListener : VAEmitter
 {
     public VAListener()
     {
-        AffectsGroupedEAX = false;
+        AffectsGroupedReverb = false;
         HasRelativeReverb = true;
     }
 
@@ -87,7 +87,7 @@ public partial class VAListener : VAEmitter
         string name = property["name"].AsStringName();
 
         // Hide irrelevant fields
-        if (name == "HasRelativeReverb" || name == "AffectsGroupedEAX" || name == "KeepReverbTailAlive" ||name == "OcclusionEnergyCap" || name == "PermeationEnergyCap" || name == "RaytraceOnce" || name == "ClusteringEnabled" || name == "ClusteringDistance")
+        if (name == "HasRelativeReverb" || name == "AffectsGroupedReverb" || name == "KeepReverbTailAlive" ||name == "OcclusionEnergyCap" || name == "PermeationEnergyCap" || name == "RaytraceOnce" || name == "ClusteringEnabled" || name == "ClusteringDistance")
         {
             var usage = property["usage"].As<PropertyUsageFlags>();
             usage &= ~PropertyUsageFlags.Editor;

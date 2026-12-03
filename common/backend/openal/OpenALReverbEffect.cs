@@ -11,7 +11,7 @@ sealed class OpenALReverbEffect : VAReverbEffect
 
     public override bool IsValid => Effect != null && Effect.effectSlotID != 0;
 
-    // Silent until SetParams writes its slot gain with the first EAX, so nothing plays through OpenAL's default reverb
+    // Silent until SetParams writes its slot gain with the first reverb, so nothing plays through OpenAL's default reverb
     internal override void Recreate()
     {
         Effect?.Dispose();
@@ -21,7 +21,7 @@ sealed class OpenALReverbEffect : VAReverbEffect
 
     internal override void Release() => Dispose();
 
-    public override void SetParams(vaudio.EAXReverb eax, float gain, Vector3 reflectionsPan, Vector3 lateReverbPan)
+    public override void SetParams(vaudio.Reverb reverb, float gain, Vector3 reflectionsPan, Vector3 lateReverbPan)
     {
         var effect = Effect;
 
@@ -33,27 +33,27 @@ sealed class OpenALReverbEffect : VAReverbEffect
 
         // Density causes static when updating in real time
         //  See OpenAL Soft GitHub issue: https://github.com/kcat/openal-soft/issues/1229
-        effect.density = 0.5f;//eax.Density;
+        effect.density = 0.5f;//reverb.Density;
 
-        effect.diffusion = eax.Diffusion;
-        effect.gainLF = eax.GainLF;
-        effect.gainHF = eax.GainHF;
-        effect.decayTime = eax.DecayTime;
-        effect.decayLFRatio = eax.DecayLFRatio;
-        effect.decayHFRatio = eax.DecayHFRatio;
-        effect.reflectionsDelay = eax.ReflectionsDelay;
-        effect.reflectionsGain = eax.ReflectionsGain;
-        effect.lateReverbGain = eax.LateReverbGain;
-        effect.lateReverbDelay = eax.LateReverbDelay;
-        effect.echoTime = eax.EchoTime;
-        effect.echoDepth = eax.EchoDepth;
-        effect.modulationTime = eax.ModulationTime;
-        effect.modulationDepth = eax.ModulationDepth;
-        effect.airAbsorptionGainHF = eax.AirAbsorptionGainHF;
-        effect.hfReference = eax.HFReference;
-        effect.lfReference = eax.LFReference;
-        effect.roomRolloffFactor = eax.RoomRolloffFactor;
-        effect.decayHFLimit = eax.DecayHFLimit;
+        effect.diffusion = reverb.Diffusion;
+        effect.gainLF = reverb.GainLF;
+        effect.gainHF = reverb.GainHF;
+        effect.decayTime = reverb.DecayTime;
+        effect.decayLFRatio = reverb.DecayLFRatio;
+        effect.decayHFRatio = reverb.DecayHFRatio;
+        effect.reflectionsDelay = reverb.ReflectionsDelay;
+        effect.reflectionsGain = reverb.ReflectionsGain;
+        effect.lateReverbGain = reverb.LateReverbGain;
+        effect.lateReverbDelay = reverb.LateReverbDelay;
+        effect.echoTime = reverb.EchoTime;
+        effect.echoDepth = reverb.EchoDepth;
+        effect.modulationTime = reverb.ModulationTime;
+        effect.modulationDepth = reverb.ModulationDepth;
+        effect.airAbsorptionGainHF = reverb.AirAbsorptionGainHF;
+        effect.hfReference = reverb.HFReference;
+        effect.lfReference = reverb.LFReference;
+        effect.roomRolloffFactor = reverb.RoomRolloffFactor;
+        effect.decayHFLimit = reverb.DecayHFLimit;
 
         effect.effectSlotGain = gain;
 

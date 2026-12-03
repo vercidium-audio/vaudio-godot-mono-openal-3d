@@ -10,7 +10,7 @@ const TOLERANCE := 0.05
 var partition: Node
 var near: Node
 var far: Node
-var baseline_eax := 0
+var baseline_reverb := 0
 
 func _init() -> void:
 	scene = REVERB_ROOM
@@ -18,7 +18,7 @@ func _init() -> void:
 func setup() -> void:
 	partition = DIM.add_reverb_room_partition(root, "brick")
 	await wait_raytraced_by_listener(root.source)
-	baseline_eax = await wait_grouped_eax_baseline()
+	baseline_reverb = await wait_grouped_reverb_baseline()
 
 func run() -> void:
 	var listener_side = root.source.position
@@ -51,16 +51,16 @@ func run() -> void:
 	near.queue_free()
 	far.queue_free()
 	await step("near and far sources freed - expect only the original voice", 1.0)
-	var after := await wait_grouped_eax_count(baseline_eax)
+	var after := await wait_grouped_reverb_count(baseline_reverb)
 	var original := await measure_muffling("original after freeing", "only the original voice left - expect muffled speech")
-	print("[devproject] added sources freed -> grouped EAX count %d (baseline %d)" % [after, baseline_eax])
+	print("[devproject] added sources freed -> grouped reverb count %d (baseline %d)" % [after, baseline_reverb])
 
 	check(near_clear.y > 0.9, "muffling HF %.4f for the source added on the listener's side, expected almost unmuffled" % near_clear.y)
 	check(far_blocked.y < 0.5, "muffling HF %.4f for the source added behind the wall, expected the partition to muffle it" % far_blocked.y)
 	check(absf(near_detached.y - near_clear.y) < TOLERANCE, "near source's muffling HF %.4f while the far source was detached differs from %.4f before" % [near_detached.y, near_clear.y])
 	check(original_detached.y < 0.5, "original source's muffling HF %.4f while the far source was detached, expected it still muffled behind the wall" % original_detached.y)
 	check(absf(far_reAdded.y - far_blocked.y) < TOLERANCE, "far source's muffling HF %.4f after being added back differs from %.4f before it was detached" % [far_reAdded.y, far_blocked.y])
-	check(after == baseline_eax, "grouped EAX count %d after freeing the added sources didn't return to the baseline %d" % [after, baseline_eax])
+	check(after == baseline_reverb, "grouped reverb count %d after freeing the added sources didn't return to the baseline %d" % [after, baseline_reverb])
 	check(VA.is_raytraced_by_listener(root.source), "original source is no longer raytraced after freeing the added sources")
 	check(original.y < 0.5, "original source's muffling HF %.4f after freeing the added sources, expected it still muffled behind the wall" % original.y)
 
@@ -69,4 +69,4 @@ func teardown() -> void:
 		if is_instance_valid(source):
 			source.free()
 	partition.queue_free()
-	await wait_grouped_eax_count(baseline_eax)
+	await wait_grouped_reverb_count(baseline_reverb)

@@ -16,7 +16,7 @@ func _init() -> void:
 
 func setup() -> void:
 	await wait_raytraced_by_listener(root.source)
-	baseline = await wait_grouped_eax_baseline()
+	baseline = await wait_grouped_reverb_baseline()
 
 func run() -> void:
 	source = spawn_source("Swapped", root.source.position, SEED)
@@ -46,7 +46,7 @@ func teardown() -> void:
 		source.queue_free()
 
 	# The freed source's reverb tail lingers, which would skew the next scenario's baseline
-	await wait_grouped_eax_count(baseline)
+	await wait_grouped_reverb_count(baseline)
 
 # 16-bit mono 440 Hz sine wave - the source's own looping flag loops it in OpenAL
 func sine_wave(seconds: float) -> AudioStreamWAV:

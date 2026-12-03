@@ -18,7 +18,7 @@ func run() -> void:
 	var decay := VA.decay_time(root.world, root.source)
 	var hf := VA.muffling_hf(root.source)
 
-	check(VA.grouped_eax_index(root.source) >= 0, "source isn't in a grouped reverb")
+	check(VA.grouped_reverb_index(root.source) >= 0, "source isn't in a grouped reverb")
 	check(decay > 0.0, "decay time %f in an enclosed room" % decay)
 	check(hf > 0.5, "muffling HF %f with line of sight inside the room" % hf)
 

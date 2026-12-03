@@ -50,7 +50,7 @@ public partial class VASourceAmbient
 
     public override bool Play(float startTime)
     {
-        // Don't play until the listener has its first ambient filter, and the listener's reverb has its first EAX, so it never starts in the backend's default reverb
+        // Don't play until the listener has its first ambient filter, and the listener's reverb has its first reverb, so it never starts in the backend's default reverb
         if (vercidiumAudio?.listener is not { IsAmbientFilterReady: true } || (UseListenerReverb && !vercidiumAudio.IsListenerReverbReady()))
             return false;
 

@@ -2,7 +2,7 @@
 
 extends "res://scenarios/lib/scenario.gd"
 
-# A raytraced source that doesn't affect grouped EAX but uses the listener's reverb waits for the listener's first reverb results before it plays, so it never starts in the default reverb. A VASourceRelative is the probe for when the listener's reverb is ready. When the listener casts no reverb rays, sources that use its reverb (raytraced, ambient and relative) play without reverb and warn exactly once each
+# A raytraced source that doesn't affect grouped reverb but uses the listener's reverb waits for the listener's first reverb results before it plays, so it never starts in the default reverb. A VASourceRelative is the probe for when the listener's reverb is ready. When the listener casts no reverb rays, sources that use its reverb (raytraced, ambient and relative) play without reverb and warn exactly once each
 
 const READY_TIMEOUT_MS := 15000
 
@@ -72,7 +72,7 @@ func add_source(source_name: String, autoplay := true) -> Node:
 	VA.set_value(source, "streams", VA.get_value(root.source, "streams"))
 	VA.set_value(source, "looping", true)
 	VA.set_value(source, "autoplay", autoplay)
-	VA.set_value(source, "affects_grouped_eax", false)
+	VA.set_value(source, "affects_grouped_reverb", false)
 	VA.set_value(source, "use_listener_reverb", true)
 	root.add_child(source)
 	return source

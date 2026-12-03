@@ -36,7 +36,7 @@ public partial class VAWorld
         world.Epsilon = Epsilon;
 
         // Reverb
-        world.MaximumGroupedEAXCount = MaximumGroupedEAXCount;
+        world.MaximumGroupedReverbCount = MaximumGroupedReverbCount;
         world.OnReverbUpdated = OnReverbUpdated;
 
         // Air absorption

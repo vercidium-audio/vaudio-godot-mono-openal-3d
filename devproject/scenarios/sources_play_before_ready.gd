@@ -18,7 +18,7 @@ func _init() -> void:
 
 func setup() -> void:
 	await wait_raytraced_by_listener(root.source)
-	baseline = await wait_grouped_eax_baseline()
+	baseline = await wait_grouped_reverb_baseline()
 
 func run() -> void:
 	await check_source()
@@ -68,4 +68,4 @@ func teardown() -> void:
 			node.queue_free()
 
 	# The freed sources' reverb tails linger, which would skew the next scenario's baseline
-	await wait_grouped_eax_count(baseline)
+	await wait_grouped_reverb_count(baseline)

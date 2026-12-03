@@ -39,7 +39,7 @@ func setup() -> void:
 	inside.x = -inside.x
 
 	await wait_raytraced_by_listener(root.source)
-	baseline = await wait_grouped_eax_baseline()
+	baseline = await wait_grouped_reverb_baseline()
 
 func run() -> void:
 	VA.set_value(root.world, "emitters_outside_the_world_are_muffled", true)
@@ -255,7 +255,7 @@ func check_setting_off() -> void:
 	check(VA.is_playing(root.source), "unclamped source outside stopped with emitters_outside_the_world_are_muffled off")
 	check(not VA.has_reverb(root.source), "source outside the bounds still has a reverb effect")
 
-	# New sources outside play straight away, without waiting for their own grouped EAX, and get reverb once raytraced inside
+	# New sources outside play straight away, without waiting for their own grouped reverb, and get reverb once raytraced inside
 	var played := add_source("OffPlayed", outside, false, false)
 	var once := add_source("OffRaytraceOnce", outside, true, true)
 	VA.set_value(once, "raytrace_once", true)
@@ -290,7 +290,7 @@ func teardown() -> void:
 			node.queue_free()
 
 	# The freed sources' reverb tails linger, which would skew the next scenario's baseline
-	await wait_grouped_eax_count(baseline)
+	await wait_grouped_reverb_count(baseline)
 
 # Signed 16-bit mono 440 Hz sine wave, little endian
 func sine_wave(seconds: float) -> PackedByteArray:

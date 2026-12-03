@@ -332,21 +332,21 @@ public partial class VAWorld
 
     [ExportGroup("Reverb")]
 
-    int _MaximumGroupedEAXCount = 3;
+    int _MaximumGroupedReverbCount = 3;
     /// <summary>
-    /// The maximum number of grouped EAX reverb properties created for all emitters. Higher values increase accuracy but are more expensive to run
+    /// The maximum number of grouped reverb reverb properties created for all emitters. Higher values increase accuracy but are more expensive to run
     /// </summary>
     /// <exception cref="ArgumentException">Thrown if &lt; 1</exception>
     [Export]
-    public int MaximumGroupedEAXCount
+    public int MaximumGroupedReverbCount
     {
-        get => _MaximumGroupedEAXCount;
+        get => _MaximumGroupedReverbCount;
         set
         {
-            _MaximumGroupedEAXCount = Math.Max(0, value);
+            _MaximumGroupedReverbCount = Math.Max(0, value);
 
             if (world != null)
-                world.MaximumGroupedEAXCount = _MaximumGroupedEAXCount;
+                world.MaximumGroupedReverbCount = _MaximumGroupedReverbCount;
         }
     }
 

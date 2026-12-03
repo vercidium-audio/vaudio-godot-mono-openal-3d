@@ -5,29 +5,29 @@ namespace vaudio_godot_mono_openal;
 public partial class VAWorld : IVADeviceListener
 {
     // Grouped reverb effects are only created once reverb updates with a listener
-    void WarnMissingGroupedEAX(string emitterName, int groupedEAXIndex)
+    void WarnMissingGroupedReverb(string emitterName, int groupedReverbIndex)
     {
         if (listener == null)
-            LogWarning($"Emitter {emitterName} has a grouped EAX index of {groupedEAXIndex} but the VAWorld has no VAListener. Ensure the VAListener node is created and is a sibling or child node of VAWorld.");
+            LogWarning($"Emitter {emitterName} has a grouped reverb index of {groupedReverbIndex} but the VAWorld has no VAListener. Ensure the VAListener node is created and is a sibling or child node of VAWorld.");
         else
-            LogWarning($"Emitter {emitterName} has a grouped EAX index of {groupedEAXIndex} but only {groupedReverbEffects.Count} EAX presets are available. Increase the 'Maximum Grouped EAX Count' setting on the VAWorld node.");
+            LogWarning($"Emitter {emitterName} has a grouped reverb index of {groupedReverbIndex} but only {groupedReverbEffects.Count} reverb presets are available. Increase the 'Maximum Grouped Reverb Count' setting on the VAWorld node.");
     }
 
     public VAReverbEffect GetReverbEffect(VAEmitter emitter)
     {
-        // Not raytraced outside the bounds, so any grouped EAX it has is stale, and the listener's reverb doesn't describe where it is either
+        // Not raytraced outside the bounds, so any grouped reverb it has is stale, and the listener's reverb doesn't describe where it is either
         if (emitter.IsOutsideBounds())
             return null;
 
-        if (emitter.AffectsGroupedEAX && emitter.GroupedEAXIndex >= 0)
+        if (emitter.AffectsGroupedReverb && emitter.GroupedReverbIndex >= 0)
         {
-            if (emitter.GroupedEAXIndex >= groupedReverbEffects.Count)
+            if (emitter.GroupedReverbIndex >= groupedReverbEffects.Count)
             {
-                WarnMissingGroupedEAX(emitter.Name, emitter.GroupedEAXIndex);
+                WarnMissingGroupedReverb(emitter.Name, emitter.GroupedReverbIndex);
                 return listenerReverbEffect;
             }
 
-            return groupedReverbEffects[emitter.GroupedEAXIndex].Effect;
+            return groupedReverbEffects[emitter.GroupedReverbIndex].Effect;
         }
 
         if (!emitter.UseListenerReverb)
@@ -36,13 +36,13 @@ public partial class VAWorld : IVADeviceListener
         return listenerReverbEffect;
     }
 
-    // Whether the current listener's reverb effect has its first EAX, or never will: no reverb effect, no reverb rays, or outside the bounds. False with no listener. VASourceRelative waits for this
+    // Whether the current listener's reverb effect has its first reverb, or never will: no reverb effect, no reverb rays, or outside the bounds. False with no listener. VASourceRelative waits for this
     internal bool IsListenerReverbReady()
     {
         if (listener?.emitter == null)
             return false;
 
-        return listenerReverbEffect == null || !listenerReverbEffect.IsValid || !listener.IsWaitingForEAX() || listener.IsOutsideBounds();
+        return listenerReverbEffect == null || !listenerReverbEffect.IsValid || !listener.IsWaitingForReverb() || listener.IsOutsideBounds();
     }
 
     // Warns once per source (warned tracks it) that uses the listener's reverb effect while the current listener casts no reverb rays, as it then plays without reverb
@@ -64,13 +64,13 @@ public partial class VAWorld : IVADeviceListener
         if (listener == null)
             return;
 
-        // Copy raytraced EAX results to the reverb effects
-        if (listener.EAX != null)
-            listenerReverbEffect?.SetParams(listener.EAX, 1, Vector3.Zero, Vector3.Zero);
+        // Copy raytraced reverb results to the reverb effects
+        if (listener.Reverb != null)
+            listenerReverbEffect?.SetParams(listener.Reverb, 1, Vector3.Zero, Vector3.Zero);
 
         var backend = VAAudioBackend.Backend;
 
-        for (int i = 0; i < world.GroupedEAX.Count; i++)
+        for (int i = 0; i < world.GroupedReverb.Count; i++)
         {
             if (groupedReverbEffects.Count <= i)
             {
@@ -80,17 +80,17 @@ public partial class VAWorld : IVADeviceListener
                 groupedReverbEffects.Add(new(backend.CreateReverbEffect()));
             }
 
-            var eax = world.GroupedEAX[i];
+            var reverb = world.GroupedReverb[i];
             var grouped = groupedReverbEffects[i];
 
-            if (eax.HasRelativeResults(listener.emitter))
+            if (reverb.HasRelativeResults(listener.emitter))
             {
-                grouped.Gain = Math.Clamp(eax.GetRelativeGain(listener.emitter), 0, 1);
-                grouped.Pan = GetGroupedEAXPan(eax);
+                grouped.Gain = Math.Clamp(reverb.GetRelativeGain(listener.emitter), 0, 1);
+                grouped.Pan = GetGroupedReverbPan(reverb);
             }
 
             // TODO - separate pan for late reverb and reflections
-            grouped.Effect.SetParams(eax, grouped.Gain, grouped.Pan, grouped.Pan);
+            grouped.Effect.SetParams(reverb, grouped.Gain, grouped.Pan, grouped.Pan);
         }
     }
 

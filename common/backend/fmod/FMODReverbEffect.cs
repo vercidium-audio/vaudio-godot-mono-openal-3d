@@ -31,7 +31,7 @@ sealed class FMODReverbEffect : VAReverbEffect
         if (!backend.Check(system.createChannelGroup("vaudio reverb", out group), "System::createChannelGroup"))
             return;
 
-        // Silent until SetParams sets the gain with the first EAX, so nothing plays through the default reverb
+        // Silent until SetParams sets the gain with the first reverb, so nothing plays through the default reverb
         backend.Check(group.setVolume(0), "ChannelGroup::setVolume");
 
         // TAIL is the input end, so this builds RETURN -> SFXREVERB -> fader
@@ -65,26 +65,26 @@ sealed class FMODReverbEffect : VAReverbEffect
 
     public override bool IsValid => group.hasHandle() && ReturnID >= 0 && backend.IsInitialised;
 
-    public override void SetParams(vaudio.EAXReverb eax, float gain, Vector3 reflectionsPan, Vector3 lateReverbPan)
+    public override void SetParams(vaudio.Reverb reverb, float gain, Vector3 reflectionsPan, Vector3 lateReverbPan)
     {
         if (!IsValid)
             return;
 
-        // Unit conversions checked against FMOD's presets vs their EFX equivalents. Clamped to FMOD's ranges, which are narrower than EAX's for the ratios
-        SetReverbParam(FMOD.DSP_SFXREVERB.DECAYTIME, Math.Clamp(eax.DecayTime * 1000, 100, 20000));
-        SetReverbParam(FMOD.DSP_SFXREVERB.EARLYDELAY, Math.Clamp(eax.ReflectionsDelay * 1000, 0, 300));
-        SetReverbParam(FMOD.DSP_SFXREVERB.LATEDELAY, Math.Clamp(eax.LateReverbDelay * 1000, 0, 100));
-        SetReverbParam(FMOD.DSP_SFXREVERB.HFREFERENCE, Math.Clamp(eax.HFReference, 20, 20000));
-        SetReverbParam(FMOD.DSP_SFXREVERB.HFDECAYRATIO, Math.Clamp(eax.DecayHFRatio * 100, 10, 100));
-        SetReverbParam(FMOD.DSP_SFXREVERB.DIFFUSION, Math.Clamp(eax.Diffusion * 100, 10, 100));
-        SetReverbParam(FMOD.DSP_SFXREVERB.DENSITY, Math.Clamp(eax.Density * 100, 10, 100));
-        SetReverbParam(FMOD.DSP_SFXREVERB.LOWSHELFFREQUENCY, Math.Clamp(eax.LFReference, 20, 1000));
-        SetReverbParam(FMOD.DSP_SFXREVERB.LOWSHELFGAIN, Math.Clamp(eax.LowShelfGain, -36, 12));
-        SetReverbParam(FMOD.DSP_SFXREVERB.HIGHCUT, Math.Clamp(eax.HighCut, 20, 20000));
-        SetReverbParam(FMOD.DSP_SFXREVERB.EARLYLATEMIX, Math.Clamp(eax.EarlyLateMix, 0, 100));
+        // Unit conversions checked against FMOD's presets vs their EFX equivalents. Clamped to FMOD's ranges, which are narrower than reverb'sfor the ratios
+        SetReverbParam(FMOD.DSP_SFXREVERB.DECAYTIME, Math.Clamp(reverb.DecayTime * 1000, 100, 20000));
+        SetReverbParam(FMOD.DSP_SFXREVERB.EARLYDELAY, Math.Clamp(reverb.ReflectionsDelay * 1000, 0, 300));
+        SetReverbParam(FMOD.DSP_SFXREVERB.LATEDELAY, Math.Clamp(reverb.LateReverbDelay * 1000, 0, 100));
+        SetReverbParam(FMOD.DSP_SFXREVERB.HFREFERENCE, Math.Clamp(reverb.HFReference, 20, 20000));
+        SetReverbParam(FMOD.DSP_SFXREVERB.HFDECAYRATIO, Math.Clamp(reverb.DecayHFRatio * 100, 10, 100));
+        SetReverbParam(FMOD.DSP_SFXREVERB.DIFFUSION, Math.Clamp(reverb.Diffusion * 100, 10, 100));
+        SetReverbParam(FMOD.DSP_SFXREVERB.DENSITY, Math.Clamp(reverb.Density * 100, 10, 100));
+        SetReverbParam(FMOD.DSP_SFXREVERB.LOWSHELFFREQUENCY, Math.Clamp(reverb.LFReference, 20, 1000));
+        SetReverbParam(FMOD.DSP_SFXREVERB.LOWSHELFGAIN, Math.Clamp(reverb.LowShelfGain, -36, 12));
+        SetReverbParam(FMOD.DSP_SFXREVERB.HIGHCUT, Math.Clamp(reverb.HighCut, 20, 20000));
+        SetReverbParam(FMOD.DSP_SFXREVERB.EARLYLATEMIX, Math.Clamp(reverb.EarlyLateMix, 0, 100));
         // GainLF/GainHF also carry the reverb's overall level in OpenAL (band share x energy scale), which HighCut/LowShelfGain don't, so apply the louder one here
-        float bandGain = MathF.Max(MathF.Max(eax.GainLF, eax.GainHF), 0.0001f);
-        SetReverbParam(FMOD.DSP_SFXREVERB.WETLEVEL, Math.Clamp(eax.WetLevel + 20f * MathF.Log10(bandGain), -80, 20));
+        float bandGain = MathF.Max(MathF.Max(reverb.GainLF, reverb.GainHF), 0.0001f);
+        SetReverbParam(FMOD.DSP_SFXREVERB.WETLEVEL, Math.Clamp(reverb.WetLevel + 20f * MathF.Log10(bandGain), -80, 20));
 
         if (gain != lastGain)
         {

@@ -60,7 +60,7 @@ public partial class VAWorld
         emitter.MaxVolume = node.MaxVolume;
         emitter.MaxEchogramTime = node.MaxEchogramTime;
         emitter.EchogramGranularity = node.EchogramGranularity;
-        emitter.AffectsGroupedEAX = node.AffectsGroupedEAX;
+        emitter.AffectsGroupedReverb = node.AffectsGroupedReverb;
         emitter.KeepReverbTailAlive = node.KeepReverbTailAlive;
         emitter.HasRelativeReverb = node.HasRelativeReverb;
         emitter.RelativeReverbInnerThreshold = node.RelativeReverbInnerThreshold;
@@ -140,7 +140,7 @@ public partial class VAWorld
         // The emitter outlives its node while its reverb tail plays, so stop reading the node's position - it may be freed before the tail finishes
         emitter.Position = emitter.Position.GetPosition();
 
-        if (emitter.ReverbEnabled && emitter.AffectsGroupedEAX && emitter.KeepReverbTailAlive)
+        if (emitter.ReverbEnabled && emitter.AffectsGroupedReverb && emitter.KeepReverbTailAlive)
         {
             // Capture the old callback (if any)
             var existingCallback = emitter.OnRemoved;

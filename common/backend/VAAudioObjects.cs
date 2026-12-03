@@ -74,7 +74,7 @@ public abstract class VASound : IDisposable
 }
 
 /// <summary>
-/// A reverb effect that voices send into. Each VAWorld owns one for the listener's reverb, plus one per grouped EAX
+/// A reverb effect that voices send into. Each VAWorld owns one for the listener's reverb, plus one per grouped reverb
 /// </summary>
 public abstract class VAReverbEffect : IDisposable
 {
@@ -82,7 +82,7 @@ public abstract class VAReverbEffect : IDisposable
     public abstract bool IsValid { get; }
 
     /// <summary>Applies the raytraced reverb. gain is the effect's output volume, and the pans point where the reflections and late reverb come from, relative to the listener</summary>
-    public abstract void SetParams(vaudio.EAXReverb eax, float gain, Vector3 reflectionsPan, Vector3 lateReverbPan);
+    public abstract void SetParams(vaudio.Reverb reverb, float gain, Vector3 reflectionsPan, Vector3 lateReverbPan);
 
     public abstract void Dispose();
 
