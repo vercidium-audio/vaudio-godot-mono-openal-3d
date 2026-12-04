@@ -2,7 +2,8 @@
 
 namespace vaudio_godot_mono_openal;
 
-partial class VAPrimitiveRef : RefCounted
+// A plain C# class, not a RefCounted stored in node metadata: Godot swaps a C# RefCounted's GC handle as its refcount changes, and freeing a scene full of them could race the GC and throw "Handle is not initialized"
+sealed class VAPrimitiveRef
 {
     public vaudio.Primitive Primitive { get; set; }
     public TransformWatcher Watcher { get; set; }
@@ -23,7 +24,7 @@ partial class VAPrimitiveRef : RefCounted
 
     public void DisconnectChanged()
     {
-        if (changedResource != null && IsInstanceValid(changedResource) && changedResource.IsConnected(Resource.SignalName.Changed, changedCallable))
+        if (changedResource != null && GodotObject.IsInstanceValid(changedResource) && changedResource.IsConnected(Resource.SignalName.Changed, changedCallable))
             changedResource.Disconnect(Resource.SignalName.Changed, changedCallable);
 
         changedResource = null;

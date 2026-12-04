@@ -16,7 +16,7 @@ config/features=PackedStringArray("4.7", "C#")
 
 [audio]
 
-vaudio/backend="FMOD"
+vaudio/backend="OpenAL"
 
 [dotnet]
 

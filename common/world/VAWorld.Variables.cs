@@ -4,7 +4,6 @@ namespace vaudio_godot_mono_openal;
 
 public partial class VAWorld
 {
-    public const string PRIMITIVE_META_KEY = "vercidium_audio_primitive";
     public const string MATERIAL_META_KEY = "vercidium_audio_material";
     public const string USE_FLAT_TRANSMISSION_META_KEY = "vercidium_audio_use_flat_transmission";
     public const string PROPAGATE_META_KEY = "vercidium_audio_propagate";
