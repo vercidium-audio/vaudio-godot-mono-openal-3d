@@ -4,7 +4,7 @@ extends RefCounted
 
 # C# (Mono) plugin adapter - the Standard plugin has its own va.gd with the same functions. Property names are always given in snake_case and converted to the C# PascalCase name here.
 
-# to_pascal_case() gets acronyms wrong (GroupedEax, GainHf), so fix up the ones the C# plugin uses
+# to_pascal_case() gets acronyms wrong (GainHf), so fix up the ones the C# plugin uses
 const ACRONYMS := {"Lf": "LF", "Hf": "HF"}
 
 # Properties whose C# name isn't just the PascalCase native name

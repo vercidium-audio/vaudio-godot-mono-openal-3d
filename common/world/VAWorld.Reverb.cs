@@ -85,7 +85,12 @@ public partial class VAWorld : IVADeviceListener
 
             if (reverb.HasRelativeResults(listener.emitter))
             {
-                grouped.Gain = Math.Clamp(reverb.GetRelativeGain(listener.emitter), 0, 1);
+                var gainLF = reverb.GetRelativeGainLF(listener.emitter);
+                var gainHF = reverb.GetRelativeGainHF(listener.emitter);
+                
+                var averageGain = (gainLF + gainHF) / 2;
+                grouped.Gain = Math.Clamp(averageGain, 0, 1);
+
                 grouped.Pan = GetGroupedReverbPan(reverb);
             }
 
