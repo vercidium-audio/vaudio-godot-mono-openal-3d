@@ -4,7 +4,7 @@ setlocal enabledelayedexpansion
 rem Links this repo (the addon itself) into devproject/addons so edits are picked up live. Each subfolder is junctioned individually rather than junctioning the repo root, since MSBuild won't glob through a link that points at one of its own ancestors. Re-run after pulling or adding new top-level folders/files, as git replaces hardlinked files on checkout.
 
 for %%I in ("%~dp0..") do set REPO_DIR=%%~fI
-set ADDON_DIR=%~dp0addons\vaudio-godot-mono-openal-3d
+set ADDON_DIR=%~dp0addons\vaudio-godot-mono-3d
 
 rem If the addon folder is itself a link, only remove the link - clearing its contents would delete the real repo files
 for %%A in ("%ADDON_DIR%") do set ADDON_ATTR=%%~aA

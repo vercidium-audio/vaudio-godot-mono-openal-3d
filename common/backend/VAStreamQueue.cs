@@ -2,7 +2,7 @@
 
 using System.Collections.Concurrent;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // Raw PCM chunks pushed on the main thread and read by a backend's audio thread, which gets silence when the queue runs dry
 sealed class VAStreamQueue(VAPcmFormat format)

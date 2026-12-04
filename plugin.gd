@@ -5,11 +5,11 @@ extends EditorPlugin
 
 var main_plugin: EditorPlugin
 
-const ADDON_NAME = "vaudio-godot-mono-openal-3d"
+const ADDON_NAME = "vaudio-godot-mono-3d"
 const ADDON_ROOT = "res://addons/" + ADDON_NAME
 const LOG_PREFIX = "[" + ADDON_NAME + "] "
-const VACsproj = preload("res://addons/vaudio-godot-mono-openal-3d/common/editor/VACsproj.gd")
-const VAProjectSettings = preload("res://addons/vaudio-godot-mono-openal-3d/common/editor/VAProjectSettings.gd")
+const VACsproj = preload("res://addons/vaudio-godot-mono-3d/common/editor/VACsproj.gd")
+const VAProjectSettings = preload("res://addons/vaudio-godot-mono-3d/common/editor/VAProjectSettings.gd")
 
 var _setup_done := false
 var _no_csproj_error_shown := false

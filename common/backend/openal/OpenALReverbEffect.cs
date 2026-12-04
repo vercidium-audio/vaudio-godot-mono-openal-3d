@@ -1,6 +1,6 @@
 // AI-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // An EFX EAX reverb effect in an auxiliary effect slot
 sealed class OpenALReverbEffect : VAReverbEffect

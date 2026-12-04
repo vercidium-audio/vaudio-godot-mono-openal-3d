@@ -1,6 +1,6 @@
 // Human-reviewed
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // Shared body of VASourceAmbient. Godot binds the script to nodes/VASourceAmbient.cs (the file named after the class), which must stay at that path so scenes saved by older versions still load
 public partial class VASourceAmbient

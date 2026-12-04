@@ -3,7 +3,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // Audio backend powered by FMOD Core
 public sealed partial class FMODBackend : VAAudioBackendBase

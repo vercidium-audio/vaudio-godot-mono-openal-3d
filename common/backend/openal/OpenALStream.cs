@@ -3,7 +3,7 @@
 using System.Runtime.InteropServices;
 using OpenALSource = global::OpenAL.managed.ALSource;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 sealed unsafe class OpenALStream : VAStream
 {

@@ -2,7 +2,7 @@
 
 using OpenALSource = global::OpenAL.managed.ALSource;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 sealed class OpenALVoice(OpenALSource source, uint streamBuffer = 0) : VAVoice
 {

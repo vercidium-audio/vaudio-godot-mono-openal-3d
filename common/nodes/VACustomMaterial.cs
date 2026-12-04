@@ -1,6 +1,6 @@
 // Human-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 /// <summary>
 /// Custom acoustic material resource for the Vercidium Audio plugin.

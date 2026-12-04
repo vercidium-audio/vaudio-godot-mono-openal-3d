@@ -1,9 +1,9 @@
 // AI-created
 
-global using static vaudio_godot_mono_openal.Extensions;
-global using static vaudio_godot_mono_openal.GlobalHelpers;
+global using static vaudio_godot_mono.Extensions;
+global using static vaudio_godot_mono.GlobalHelpers;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 internal static class Extensions
 {

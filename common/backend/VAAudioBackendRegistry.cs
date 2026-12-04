@@ -2,7 +2,7 @@
 
 using System.Linq;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 /// <summary>
 /// The audio backends compiled into this assembly. Each backend folder registers itself from a [ModuleInitializer], so core code never names a backend type

@@ -1,6 +1,6 @@
 // AI-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // Static facade over the audio backend selected by audio/vaudio/backend. Nodes go through this rather than a backend type
 public static partial class VAAudioBackend

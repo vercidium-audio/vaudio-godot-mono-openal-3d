@@ -2,7 +2,7 @@
 
 Raytraced audio plugin for Mono Godot 4 with realistic muffling, reverb, ambience and visualisation. Uses OpenAL Soft for playback, spatialisation, filters and effects.
 
-For Standard Godot (not C#), please use [this plugin](https://github.com/vercidium-audio/vaudio-godot-native-openal-3d/releases).
+For Standard Godot (not C#), please use [this plugin](https://github.com/vercidium-audio/vaudio-godot-native-3d/releases).
 
 ## Features
 
@@ -31,9 +31,9 @@ Setup instructions are [available here](https://vercidium.com/docs/godot/getting
 
 ### 1. Copy DLL
 
-Copy `vaudio.dll` and `vaudio.xml` from the `3d/dotnet/dev/` folder in the Vercidium Audio SDK, to the `addons/vaudio-godot-mono-openal-3d/bin/` folder.
+Copy `vaudio.dll` and `vaudio.xml` from the `3d/dotnet/dev/` folder in the Vercidium Audio SDK, to the `addons/vaudio-godot-mono-3d/bin/` folder.
 
-The dev `vaudio.dll` renders to a separate debug window. Copy the files from the SDK's `3d/debug-window/{platform}/` folder (e.g. `vaudio-debug-window.exe` and `glfw3.dll` for `windows`) to the `addons/vaudio-godot-mono-openal-3d/bin/{platform}/` folder, for each platform you develop on. The production `vaudio.dll` doesn't use them, so you don't need them in your exported game.
+The dev `vaudio.dll` renders to a separate debug window. Copy the files from the SDK's `3d/debug-window/{platform}/` folder (e.g. `vaudio-debug-window.exe` and `glfw3.dll` for `windows`) to the `addons/vaudio-godot-mono-3d/bin/{platform}/` folder, for each platform you develop on. The production `vaudio.dll` doesn't use them, so you don't need them in your exported game.
 
 ### 2. Enable the Plugin
 
@@ -42,11 +42,11 @@ The dev `vaudio.dll` renders to a separate debug window. Copy the files from the
 3. Enable `Vercidium Audio` in `Project > Project Settings > Plugins`
 4. Build the C# solution (Alt + B, or hammer icon in the top right)
 
-You should then see a `[vaudio-godot-mono-openal-3d] Vercidium Audio (vaudio) plugin enabled` log in Godot's output window.
+You should then see a `[vaudio-godot-mono-3d] Vercidium Audio (vaudio) plugin enabled` log in Godot's output window.
 
 ### 3. Automatic Dependency Setup
 
-The plugin setup script in `addons/vaudio-godot-mono-openal-3d/plugin.gd` will perform some setup logic for you.
+The plugin setup script in `addons/vaudio-godot-mono-3d/plugin.gd` will perform some setup logic for you.
 
 It will add this text to your project's `.csproj` file:
 
@@ -63,12 +63,12 @@ It will add this text to your project's `.csproj` file:
 
 <ItemGroup>
     <Reference Include="vaudio">
-        <HintPath>addons\vaudio-godot-mono-openal-3d\bin\vaudio.dll</HintPath>
+        <HintPath>addons\vaudio-godot-mono-3d\bin\vaudio.dll</HintPath>
     </Reference>
 </ItemGroup>
 ```
 
-OpenAL Soft is loaded from `addons/vaudio-godot-mono-openal-3d/bin/{platform}/` when the game starts, so it doesn't need to be copied anywhere. The platform folders match the Vercidium Audio SDK's:
+OpenAL Soft is loaded from `addons/vaudio-godot-mono-3d/bin/{platform}/` when the game starts, so it doesn't need to be copied anywhere. The platform folders match the Vercidium Audio SDK's:
 
 | Folder | Library |
 |---|---|

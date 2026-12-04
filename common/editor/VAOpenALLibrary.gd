@@ -47,7 +47,7 @@ static func get_feature_arch(features: PackedStringArray) -> String:
 
 	return ""
 
-# e.g. returns "res://addons/vaudio-godot-mono-openal-3d/bin/windows-arm64/soft_oal.dll", or "" for unsupported platforms
+# e.g. returns "res://addons/vaudio-godot-mono-3d/bin/windows-arm64/soft_oal.dll", or "" for unsupported platforms
 static func get_library_path(addon_root: String, os_name: String, arch: String) -> String:
 	var folder := get_folder(os_name, arch)
 	var library := get_library_name(os_name)

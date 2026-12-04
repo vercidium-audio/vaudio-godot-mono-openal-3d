@@ -1,6 +1,6 @@
 // AI-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 /// <summary>
 /// Renders an emitter's <see cref="vaudio.Emitter.VisualisationCallback"/> ray-bounce results as fading diamond sprites.
@@ -182,7 +182,7 @@ public partial class VAVisualisation : Node3D
         if (emitter == null)
         {
             if (GetParent() is not VAEmitter and not VARaytracedSource)
-                LogWarning($"[vaudio-godot-mono-openal-3d] {Name} must be a direct child of a VAEmitter, VASource or VAStreamSource to render its visualisation rays.");
+                LogWarning($"[vaudio-godot-mono-3d] {Name} must be a direct child of a VAEmitter, VASource or VAStreamSource to render its visualisation rays.");
 
             return;
         }

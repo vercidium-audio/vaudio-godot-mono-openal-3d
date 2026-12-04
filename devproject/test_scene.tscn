@@ -2,12 +2,12 @@
 
 [ext_resource type="AudioStream" uid="uid://dm2es6ig4v0dc" path="res://audio/speech.ogg" id="1_speech"]
 [ext_resource type="Script" uid="uid://c04dexf0loxhp" path="res://test_controller.gd" id="2_controller"]
-[ext_resource type="Script" uid="uid://ddctieu0tc84f" path="res://addons/vaudio-godot-mono-openal-3d/world/VAWorld.cs" id="3_world"]
-[ext_resource type="Script" uid="uid://dt7vjin680gmm" path="res://addons/vaudio-godot-mono-openal-3d/common/nodes/VADefaultMaterial.cs" id="4_buypi"]
-[ext_resource type="Script" uid="uid://be5r7gyrxter0" path="res://addons/vaudio-godot-mono-openal-3d/common/nodes/VACustomMaterial.cs" id="4_custommaterial"]
-[ext_resource type="Script" uid="uid://bmroyop5t2dy4" path="res://addons/vaudio-godot-mono-openal-3d/common/nodes/VAListener.cs" id="5_listener"]
-[ext_resource type="Script" uid="uid://c0c2q7ey6f6t7" path="res://addons/vaudio-godot-mono-openal-3d/common/nodes/VASource.cs" id="6_source"]
-[ext_resource type="Script" uid="uid://h5iajht6pde6" path="res://addons/vaudio-godot-mono-openal-3d/nodes/VAVisualisation.cs" id="7_visualisation"]
+[ext_resource type="Script" uid="uid://ddctieu0tc84f" path="res://addons/vaudio-godot-mono-3d/world/VAWorld.cs" id="3_world"]
+[ext_resource type="Script" uid="uid://dt7vjin680gmm" path="res://addons/vaudio-godot-mono-3d/common/nodes/VADefaultMaterial.cs" id="4_buypi"]
+[ext_resource type="Script" uid="uid://be5r7gyrxter0" path="res://addons/vaudio-godot-mono-3d/common/nodes/VACustomMaterial.cs" id="4_custommaterial"]
+[ext_resource type="Script" uid="uid://bmroyop5t2dy4" path="res://addons/vaudio-godot-mono-3d/common/nodes/VAListener.cs" id="5_listener"]
+[ext_resource type="Script" uid="uid://c0c2q7ey6f6t7" path="res://addons/vaudio-godot-mono-3d/common/nodes/VASource.cs" id="6_source"]
+[ext_resource type="Script" uid="uid://h5iajht6pde6" path="res://addons/vaudio-godot-mono-3d/nodes/VAVisualisation.cs" id="7_visualisation"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_listener"]
 albedo_color = Color(0.2, 0.5, 1, 1)

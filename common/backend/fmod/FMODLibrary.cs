@@ -3,7 +3,7 @@
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // Finds the user-supplied FMOD Core library. fmod.cs's DllImports bind by name to a module that's already loaded, so loading it here by full path decides which copy they use, without taking this assembly's DllImportResolver
 internal static class FMODLibrary

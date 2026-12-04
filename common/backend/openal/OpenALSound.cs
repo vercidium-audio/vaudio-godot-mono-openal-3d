@@ -2,7 +2,7 @@
 
 using OpenALSource = global::OpenAL.managed.ALSource;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // An AL buffer holding a decoded sound
 sealed class OpenALSound(OpenALBackend backend, uint handle) : VASound

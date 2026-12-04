@@ -1,6 +1,6 @@
 // AI-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 /// <summary>
 /// How a sound's volume falls off with distance, between its reference and max distance. Each audio backend recreates these models

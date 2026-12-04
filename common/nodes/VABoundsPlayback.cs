@@ -1,6 +1,6 @@
 // Human-reviewed
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // Autoplay and world bounds rules shared by VASource, VASourceLeech and VASourceRelative, which have no raytraced base class in common. VASourceRelative is never silenced
 internal class VABoundsPlayback

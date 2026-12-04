@@ -1,6 +1,6 @@
 // AI-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // The audio backend's global settings, plus static passthroughs to it for GDScript, since VAAudioBackend is a plain C# class
 public partial class VAWorld

@@ -2,7 +2,7 @@
 
 using System.Threading.Tasks;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // Decodes a Godot AudioStream to PCM on a worker thread, then hands it to the backend
 public class VADecodedSound

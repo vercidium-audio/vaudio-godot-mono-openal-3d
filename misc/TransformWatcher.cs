@@ -2,7 +2,7 @@
 
 // Human-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 /// <summary>Node that fires OnTransformChanged when its parent's global transform changes</summary>
 partial class TransformWatcher : Node3D

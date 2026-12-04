@@ -1,6 +1,6 @@
 // Human-created
 
-// FMOD Core 2.03.13 C# wrapper, unchanged apart from the namespace: FMOD -> vaudio_godot_mono_openal.FMOD, so a game's own copy of fmod_errors.cs doesn't clash with this one
+// FMOD Core 2.03.13 C# wrapper, unchanged apart from the namespace: FMOD -> vaudio_godot_mono.FMOD, so a game's own copy of fmod_errors.cs doesn't clash with this one
 /* ==============================================================================================  */
 /* FMOD Core / Studio API - Error string header file.                                              */
 /* Copyright (c), Firelight Technologies Pty, Ltd. 2004-2026.                                      */
@@ -12,7 +12,7 @@
 /* https://fmod.com/docs/2.03/api/core-api-common.html#fmod_result                                 */
 /* =============================================================================================== */
 
-namespace vaudio_godot_mono_openal.FMOD
+namespace vaudio_godot_mono.FMOD
 {
     public class Error
     {

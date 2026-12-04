@@ -1,6 +1,6 @@
 // AI-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // A reverb bus: a channel group whose RETURN DSP collects every voice's SEND, through an SFXREVERB DSP and, once it's panned, a PAN DSP. The group's volume is the effect's gain
 sealed class FMODReverbEffect : VAReverbEffect

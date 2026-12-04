@@ -2,7 +2,7 @@
 
 using System.Runtime.CompilerServices;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 public sealed partial class OpenALBackend : VAAudioBackendBase
 {

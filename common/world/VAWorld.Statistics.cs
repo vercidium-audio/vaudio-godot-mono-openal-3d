@@ -1,6 +1,6 @@
 // Human-reviewed
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // Mirrors the native plugin's VAWorld getters, so GDScript (e.g. the devproject tests) can read world statistics without touching the vaudio.World field
 public partial class VAWorld

@@ -1,6 +1,6 @@
 // AI-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // Base type (Node2D/Node3D) and [Tool] are declared per-addon in VAPlayerBase.cs.
 public partial class VAPlayer : IVADeviceListener

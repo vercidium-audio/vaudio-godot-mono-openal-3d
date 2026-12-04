@@ -4,7 +4,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 internal static class OpenALLibrary
 {

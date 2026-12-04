@@ -1,6 +1,6 @@
 // AI-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // A plain C# class, not a RefCounted stored in node metadata: Godot swaps a C# RefCounted's GC handle as its refcount changes, and freeing a scene full of them could race the GC and throw "Handle is not initialized"
 sealed class VAPrimitiveRef

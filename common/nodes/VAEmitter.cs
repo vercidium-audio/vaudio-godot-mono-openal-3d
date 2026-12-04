@@ -1,6 +1,6 @@
 // Human-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // Base type (Node2D/Node3D) and [Tool]/[GlobalClass] are declared per-addon in VAEmitterBase.cs.
 public partial class VAEmitter

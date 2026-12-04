@@ -1,6 +1,6 @@
 // Human-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 /// <summary>Abstract base for any audio backend (OpenAL, FMOD, etc)</summary>
 public abstract class VAAudioBackendBase

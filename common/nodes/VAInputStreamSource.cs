@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 using Godot.Collections;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // A VAStreamSource that plays back a local capture device
 [Tool]

@@ -1,6 +1,6 @@
 // AI-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // FMOD has no per-channel rolloff factor or OpenAL-style distance models, so each voice gets a custom rolloff curve sampled from the OpenAL formulas
 static class FMODRolloff

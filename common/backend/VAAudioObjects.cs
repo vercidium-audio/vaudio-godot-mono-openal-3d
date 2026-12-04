@@ -1,6 +1,6 @@
 // AI-created
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 /// <summary>
 /// One playing instance of a sound inside the audio backend (an OpenAL source, an FMOD channel, ...). Each player node owns one, or a few while one-shots overlap

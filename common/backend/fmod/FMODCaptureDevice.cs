@@ -2,7 +2,7 @@
 
 using System.Runtime.InteropServices;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // Records a capture driver into a looping user-created sound, and Poll() hands what's been recorded since the last poll to onData
 sealed unsafe class FMODCaptureDevice : VACaptureDevice

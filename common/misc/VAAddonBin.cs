@@ -4,7 +4,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
 
 // The addon's per-platform binaries live in addons/{addon}/bin/{folder}, named like the Vercidium Audio SDK package's platform folders
 internal static class VAAddonBin

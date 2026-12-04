@@ -1,6 +1,6 @@
 // Human-created
 
-// FMOD Core 2.03.13 C# wrapper, unchanged apart from the namespace: FMOD -> vaudio_godot_mono_openal.FMOD, so a game's own copy of fmod.cs doesn't clash with this one
+// FMOD Core 2.03.13 C# wrapper, unchanged apart from the namespace: FMOD -> vaudio_godot_mono.FMOD, so a game's own copy of fmod.cs doesn't clash with this one
 /* ======================================================================================== */
 /* FMOD Core API - C# wrapper.                                                              */
 /* Copyright (c), Firelight Technologies Pty, Ltd. 2004-2026.                               */
@@ -14,7 +14,7 @@ using System.Text;
 using System.Runtime.InteropServices;
 using System.Collections.Generic;
 
-namespace vaudio_godot_mono_openal.FMOD
+namespace vaudio_godot_mono.FMOD
 {
     /*
         FMOD version number.  Check this against FMOD::System::getVersion / System_GetVersion

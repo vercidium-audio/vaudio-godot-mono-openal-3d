@@ -9,7 +9,7 @@ var VAWorld: Script
 func _init() -> void:
 	VAWorld = load("%s/world/VAWorld.cs" % _addon_root())
 
-# "res://addons/vaudio-godot-mono-openal-2d/common/editor/<this>.gd" -> ".../-2d"
+# "res://addons/vaudio-godot-mono-2d/common/editor/<this>.gd" -> ".../-2d"
 func _addon_root() -> String:
 	return get_script().resource_path.get_base_dir().get_base_dir().get_base_dir()
 
