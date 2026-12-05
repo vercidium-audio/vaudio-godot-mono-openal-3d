@@ -1,3 +1,5 @@
+# AI-created
+
 extends "res://scenarios/lib/scenario.gd"
 
 # stream_paused pauses and resumes a playing source without losing its place, seek() moves it while playing or paused, and play(start_time) starts part way through, including a play that waits for the source to be ready. A source played while paused starts paused.
@@ -18,10 +20,11 @@ var baseline := 0
 
 func _init() -> void:
 	scene = REVERB_ROOM
+	backend_smoke = true
 
 func setup() -> void:
 	await wait_raytraced_by_listener(root.source)
-	baseline = await wait_grouped_eax_baseline()
+	baseline = await wait_grouped_reverb_baseline()
 
 func run() -> void:
 	var source := add_source("PauseSeek")
@@ -118,4 +121,4 @@ func teardown() -> void:
 			node.queue_free()
 
 	# The freed sources' reverb tails linger, which would skew the next scenario's baseline
-	await wait_grouped_eax_count(baseline)
+	await wait_grouped_reverb_count(baseline)

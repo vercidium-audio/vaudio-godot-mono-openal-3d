@@ -1,4 +1,5 @@
 .godot/
+.vs/
 addons/
 *.csproj.user
 
@@ -6,3 +7,10 @@ addons/
 soft_oal.dll
 libopenal.so.1
 libopenal.1.dylib
+
+# Written by vaudio godottest --backend
+override.cfg
+
+# FMOD libs copied in by vaudio godottest --backend fmod
+fmod*.dll
+libfmod*

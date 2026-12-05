@@ -1,3 +1,5 @@
+# AI-created
+
 extends "res://scenarios/lib/scenario.gd"
 
 # Raises a source's reverb ray count and frees it 0-3 frames later, so the free races the work item the change queued. Each round varies the gap, queue_free() vs immediate free(), and whether the source has finished its first raytrace yet. Any error, crash or stalled world fails it
@@ -9,12 +11,13 @@ const STALL_TIMEOUT_MS := 5000
 
 func _init() -> void:
 	scene = REVERB_ROOM
+	backend_smoke = true
 
 func setup() -> void:
 	await wait_raytraced_by_listener(root.source)
 
 func run() -> void:
-	var baseline := await wait_grouped_eax_baseline()
+	var baseline := await wait_grouped_reverb_baseline()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 
@@ -47,11 +50,11 @@ func run() -> void:
 	var passes := VA.raytrace_count(root.world) - before
 	check(passes >= SETTLE_PASSES, "only %d raytrace pass(es) completed in %d s after the rounds, expected the world to keep raytracing" % [passes, STALL_TIMEOUT_MS / 1000])
 
-	var after := await wait_grouped_eax_count(baseline)
+	var after := await wait_grouped_reverb_count(baseline)
 	var muffling := await measure_muffling("after %d rounds" % ROUNDS, "all racers freed - expect only the original voice")
-	print("[devproject] %d rounds -> grouped EAX count %d (baseline %d)" % [ROUNDS, after, baseline])
+	print("[devproject] %d rounds -> grouped reverb count %d (baseline %d)" % [ROUNDS, after, baseline])
 
-	check(after == baseline, "grouped EAX count %d after freeing every racer didn't return to the baseline %d" % [after, baseline])
+	check(after == baseline, "grouped reverb count %d after freeing every racer didn't return to the baseline %d" % [after, baseline])
 	check(VA.is_raytraced_by_listener(root.source), "original source is no longer raytraced after the rounds")
 	check(muffling.y > 0.9, "original source's muffling HF %.4f after the rounds, expected it still unmuffled in the open room" % muffling.y)
 

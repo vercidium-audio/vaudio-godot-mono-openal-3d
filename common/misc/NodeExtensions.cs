@@ -1,4 +1,6 @@
-namespace vaudio_godot_mono_openal;
+// Human-reviewed
+
+namespace vaudio_godot_mono;
 
 public static class NodeExtensions
 {

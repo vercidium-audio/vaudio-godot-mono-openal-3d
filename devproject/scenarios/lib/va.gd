@@ -1,9 +1,11 @@
+# AI-created
+
 extends RefCounted
 
 # C# (Mono) plugin adapter - the Standard plugin has its own va.gd with the same functions. Property names are always given in snake_case and converted to the C# PascalCase name here.
 
-# to_pascal_case() gets acronyms wrong (GroupedEax, GainHf), so fix up the ones the C# plugin uses
-const ACRONYMS := {"Eax": "EAX", "Lf": "LF", "Hf": "HF"}
+# to_pascal_case() gets acronyms wrong (GainHf), so fix up the ones the C# plugin uses
+const ACRONYMS := {"Lf": "LF", "Hf": "HF"}
 
 # Properties whose C# name isn't just the PascalCase native name
 const RENAMES := {"bounds_size": "Size"}
@@ -54,7 +56,7 @@ static func connect_signal(node: Object, signal_name: String, callable: Callable
 # Creates a plugin node by class name, e.g. "VADefaultMaterial". C# nodes aren't in ClassDB, so find the script next to the world's own script in the addon
 static func create_node(world: Node, type: String) -> Node:
 	var addon: String = world.get_script().resource_path.get_base_dir().get_base_dir()
-	for folder in ["common/nodes", "nodes"]:
+	for folder in ["common/nodes", "nodes", "common/player", "player"]:
 		var path := "%s/%s/%s.cs" % [addon, folder, type]
 		if ResourceLoader.exists(path):
 			return load(path).new()
@@ -73,8 +75,8 @@ static func muffling_lf(source: Node) -> float:
 static func muffling_hf(source: Node) -> float:
 	return source.GainHF
 
-static func grouped_eax_index(source: Node) -> int:
-	return source.GroupedEAXIndex
+static func grouped_reverb_index(source: Node) -> int:
+	return source.GroupedReverbIndex
 
 static func raytrace_count(world: Node) -> int:
 	return world.GetRaytraceCount()
@@ -101,17 +103,17 @@ static func is_dry_output_enabled(source: Node) -> bool:
 static func raytracing_time(world: Node) -> float:
 	return world.GetRaytracingTime()
 
-static func grouped_eax_count(world: Node) -> int:
-	return world.GetGroupedEAXCount()
+static func grouped_reverb_count(world: Node) -> int:
+	return world.GetGroupedReverbCount()
 
-static func grouped_eax_decay_time(world: Node, index: int) -> float:
-	return world.GetGroupedEAXDecayTime(index)
+static func grouped_reverb_decay_time(world: Node, index: int) -> float:
+	return world.GetGroupedReverbDecayTime(index)
 
-static func grouped_eax_gain_lf(world: Node, index: int) -> float:
-	return world.GetGroupedEAXGainLF(index)
+static func grouped_reverb_gain_lf(world: Node, index: int) -> float:
+	return world.GetGroupedReverbGainLF(index)
 
-static func grouped_eax_gain_hf(world: Node, index: int) -> float:
-	return world.GetGroupedEAXGainHF(index)
+static func grouped_reverb_gain_hf(world: Node, index: int) -> float:
+	return world.GetGroupedReverbGainHF(index)
 
 static func export_to_file(world: Node, path: String) -> bool:
 	return world.ExportToFile(path)
@@ -121,16 +123,20 @@ static func sync_primitive(world: Node, node: Node) -> void:
 
 # Decay time of the grouped reverb this source contributes to, or -1 if it isn't grouped yet
 static func decay_time(world: Node, source: Node) -> float:
-	var index := grouped_eax_index(source)
-	if index < 0 or index >= grouped_eax_count(world):
+	var index := grouped_reverb_index(source)
+	if index < 0 or index >= grouped_reverb_count(world):
 		return -1.0
-	return grouped_eax_decay_time(world, index)
+	return grouped_reverb_decay_time(world, index)
 
 static func is_playing(source: Node) -> bool:
 	return source.IsPlaying()
 
 static func make_current(listener: Node) -> void:
 	listener.MakeCurrent()
+
+# VAPcmFormat values, for open_stream(), open_capture() and VAInputStreamSource's format
+const PCM_MONO16 := 1
+const PCM_MONO_FLOAT := 4
 
 static func open_stream(source: Node, format: int, frequency: int) -> bool:
 	return source.OpenStream(format, frequency)
@@ -143,6 +149,19 @@ static func open_capture(source: Node, device_name: String, format: int, frequen
 
 static func is_capture_open(source: Node) -> bool:
 	return source.IsCaptureOpen
+
+static func start_capture(source: Node) -> void:
+	source.StartCapture()
+
+static func stop_capture(source: Node) -> void:
+	source.StopCapture()
+
+static func close_capture(source: Node) -> void:
+	source.CloseCapture()
+
+# What the inspector's Refresh Audio Devices button does: re-queries the backend's capture devices for device_name's dropdown
+static func refresh_capture_devices(source: Node) -> void:
+	source.RefreshDevices()
 
 static func close_stream(source: Node) -> void:
 	source.CloseStream()
@@ -171,7 +190,7 @@ static func seek(source: Node, time: float) -> void:
 static func playback_time(source: Node) -> float:
 	return source.GetPlaybackTime()
 
-# The C# ALManager isn't a Godot object, so its HRTF functions are reached through VAWorld's static passthroughs
+# The C# VAAudioBackend isn't a Godot object, so its HRTF functions are reached through VAWorld's static passthroughs
 static func available_hrtfs(world: Node) -> PackedStringArray:
 	return PackedStringArray(world.get_script().GetAvailableHrtfs())
 
@@ -186,3 +205,30 @@ static func active_hrtf(world: Node) -> String:
 
 static func set_hrtf_enabled(world: Node, value: bool) -> bool:
 	return world.get_script().SetHrtfEnabled(value)
+
+# Fully recreates the output device, like a device switch that can't reopen in place
+static func recreate_device(world: Node) -> bool:
+	return world.get_script().RecreateDevice()
+
+# The global mix settings the audio backend is using, keyed by the VAWorld property they come from in snake_case, e.g. "doppler_scale"
+static func backend_settings(world: Node) -> Dictionary:
+	var settings := {}
+	var pascal: Dictionary = world.get_script().GetBackendSettings()
+	for key in pascal:
+		settings[String(key).to_snake_case()] = pascal[key]
+	return settings
+
+# How many errors the audio backend has logged since the game started, through VAWorld's static passthrough like the HRTF ones
+static func backend_error_count(world: Node) -> int:
+	return world.get_script().GetBackendErrorCount()
+
+# The audio backend in use, e.g. "OpenAL" or "FMOD"
+static func backend_name(world: Node) -> String:
+	return world.get_script().GetBackendName()
+
+static func is_backend_initialised(world: Node) -> bool:
+	return world.get_script().IsBackendInitialised()
+
+# The reverb send level (0-1) of a player's most recent voice after distance attenuation, or -1 when it isn't sending or the backend doesn't report it (only FMOD does)
+static func reverb_send_level(world: Node, player: Node) -> float:
+	return world.get_script().GetReverbSendLevel(player)

@@ -1,4 +1,6 @@
-namespace vaudio_godot_mono_openal;
+// Human-created
+
+namespace vaudio_godot_mono;
 
 // Base type (Node2D/Node3D) and [Tool]/[GlobalClass] are declared per-addon in VAEmitterBase.cs.
 public partial class VAEmitter
@@ -8,13 +10,13 @@ public partial class VAEmitter
     protected VAWorld vercidiumAudio;
     public vaudio.Emitter emitter;
 
-    public ALReverbEffect effect;
-    public ALFilter filter;
+    public VAReverbEffect reverbEffect;
+    VALowPassFilter? filter;
 
-    public float GainLF => filter?.gain ?? 0;
-    public float GainHF => filter?.gainHF ?? 0;
+    public float GainLF => filter?.GainLF ?? 0;
+    public float GainHF => filter?.RelativeGainHF ?? 0;
 
-    // How muffled this emitter sounds to the listener, as absolute gains (ALFilter stores HF relative to LF). 1/1 until the listener raytraces it
+    // How muffled this emitter sounds to the listener, as absolute gains (GainHF is relative to GainLF). 1/1 until the listener raytraces it
     internal float MufflingGainLF { get; private set; } = 1;
     internal float MufflingGainHF { get; private set; } = 1;
     public bool Raytraced => emitter != null && !emitter.Initialising;
@@ -27,7 +29,7 @@ public partial class VAEmitter
         if (Engine.IsEditorHint())
             return;
 
-        ALManager.Ensure();
+        VAAudioBackend.Ensure();
 
         cancelWaitForVAWorld = this.WaitForVAWorld(OnVAWorldFound);
     }
@@ -95,7 +97,6 @@ public partial class VAEmitter
         vercidiumAudio = null;
 
         // Creating a fresh emitter creates a fresh filter once it's raytraced
-        filter?.Delete();
         filter = null;
     }
 
@@ -231,10 +232,10 @@ public partial class VAEmitter
 
     void OnRaytracedByAnotherEmitter(vaudio.Emitter emitter)
     {
-        ALManager.Ensure();
+        VAAudioBackend.Ensure();
 
         // Already set if a new listener emitter raytraced this again, e.g. after the last VAListener left the tree and came back
-        filter ??= new(1, 1);
+        filter ??= VALowPassFilter.Full;
 
         ApplyRaytracingResults();
 
@@ -242,6 +243,8 @@ public partial class VAEmitter
     }
 
     bool raytraceOnceRemoved = false;
+
+    bool warnedNoListenerReverb = false;
 
     public override void _Process(double delta)
     {
@@ -252,33 +255,56 @@ public partial class VAEmitter
         if (Raytraced)
             ApplyRaytracingResults();
 
+        if (UseListenerReverb)
+            vercidiumAudio?.WarnIfListenerCastsNoReverbRays(this, ref warnedNoListenerReverb);
+
         // Once ready, cast rays no more. A parent VARaytracedSource processes before this node, so it has already played. A sound started outside the bounds keeps going until it's raytraced inside and has reverb
         if (RaytraceOnce && !raytraceOnceRemoved && HasListenerResults())
         {
             raytraceOnceRemoved = true;
+
+            // The listener stops raytracing it too, so its muffling is held at this result, even while its reverb tail keeps it in the world
+            vercidiumAudio.listener.RemoveTarget(emitter);
             RemoveEmitter();
         }
     }
 
-    // The listener has raytraced it and, if waitForOwnEAX, it has cast its own reverb rays for grouped EAX
-    bool HasListenerResults(bool waitForOwnEAX)
+    // The listener has raytraced it and, if waitForOwnReverb, it has cast its own reverb rays for grouped reverb
+    bool HasListenerResults(bool waitForOwnReverb)
     {
         var listener = vercidiumAudio?.listener;
 
-        if (emitter == null || listener == null || listener == this || !listener.HasRaytracedTarget(this))
+        if (emitter == null || listener == null || listener == this)
             return false;
 
-        // Its grouped EAX slot, and so its reverb effect, isn't known until it casts its own reverb rays
-        return !(waitForOwnEAX && emitter.AffectsGroupedEAX && IsWaitingForEAX());
+        // A raytrace-once emitter has left the listener's targets and holds its last muffling
+        if (!raytraceOnceRemoved && !listener.HasRaytracedTarget(this))
+            return false;
+
+        // Its grouped reverb slot, and so its reverb effect, isn't known until it casts its own reverb rays
+        return !(waitForOwnReverb && emitter.AffectsGroupedReverb && IsWaitingForReverb());
     }
 
-    // Casts reverb rays but has no EAX yet
-    internal bool IsWaitingForEAX() => emitter != null && emitter.ReverbEnabled && emitter.EAX == null;
+    // Casts reverb rays but has no reverb yet
+    internal bool IsWaitingForReverb() => emitter != null && emitter.ReverbEnabled && emitter.Reverb == null;
+
+    // Sent to the listener's reverb effect (see VAWorld.GetReverbEffect), which has no reverb yet
+    bool IsWaitingForListenerReverb() => UseListenerReverb && !(AffectsGroupedReverb && GroupedReverbIndex >= 0) && !vercidiumAudio.IsListenerReverbReady();
 
     /// <summary>
-    /// True once this emitter has cast its own rays and the listener has raytraced it. Sources don't play until this is true. Inside the bounds it also waits for its own grouped EAX, which doesn't exist outside them
+    /// True once this emitter has cast its own rays and the listener has raytraced it. Sources don't play until this is true. Inside the bounds it also waits for its own grouped reverb, and with <see cref="UseListenerReverb"/> for the listener's first reverb, neither of which exist outside them
     /// </summary>
-    public bool IsReadyToPlay => Raytraced && HasListenerResults(!IsOutsideBounds());
+    public bool IsReadyToPlay
+    {
+        get
+        {
+            if (!Raytraced)
+                return false;
+
+            var insideBounds = !IsOutsideBounds();
+            return HasListenerResults(insideBounds) && !(insideBounds && IsWaitingForListenerReverb());
+        }
+    }
 
     /// <summary>
     /// <see cref="IsReadyToPlay"/>, but always waiting for its own reverb rays. <see cref="RaytraceOnce"/> waits for this, so a sound started outside the bounds still gets reverb once inside
@@ -297,7 +323,7 @@ public partial class VAEmitter
 
     void ApplyRaytracingResults()
     {
-        effect = vercidiumAudio.GetReverbEffect(this);
+        reverbEffect = vercidiumAudio.GetReverbEffect(this);
 
         // If no listener, we can't know how muffled we are
         if (vercidiumAudio.listener == null)
@@ -311,7 +337,9 @@ public partial class VAEmitter
                 var vaudioFilter = vercidiumAudio.listener.GetTargetFilter(this);
                 MufflingGainLF = vaudioFilter.GainLF;
                 MufflingGainHF = vaudioFilter.GainHF;
-                filter?.SetGain(vaudioFilter.GainLF, vaudioFilter.GainHF);
+
+                if (filter != null)
+                    filter = new VALowPassFilter(vaudioFilter.GainLF, vaudioFilter.GainHF);
             }
         }
     }
@@ -359,10 +387,9 @@ public partial class VAEmitter
     }
 
     // Shortcuts
-    public vaudio.ProcessedReverb ProcessedReverb => emitter.ProcessedReverb;
-    public vaudio.EAXReverb EAX => emitter.EAX;
+    public vaudio.Reverb Reverb => emitter.Reverb;
     public vaudio.LowPassFilter AmbientFilter => emitter.AmbientFilter;
-    public int GroupedEAXIndex => emitter?.GroupedEAXIndex ?? -1;
+    public int GroupedReverbIndex => emitter?.GroupedReverbIndex ?? -1;
 
     public bool IsAmbientFilterReady => Raytraced && AmbientFilter != null;
     public float GetAmbientFilterGainLF() => AmbientFilter?.GainLF ?? 1.0f;

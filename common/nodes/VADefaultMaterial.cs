@@ -1,4 +1,6 @@
-namespace vaudio_godot_mono_openal;
+// Human-created
+
+namespace vaudio_godot_mono;
 
 /// <summary>
 /// Overrides the properties of one of the SDK's built-in materials.

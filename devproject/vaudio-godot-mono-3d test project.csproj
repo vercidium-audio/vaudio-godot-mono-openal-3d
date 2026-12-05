@@ -1,0 +1,32 @@
+<Project Sdk="Godot.NET.Sdk/4.7.0">
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <EnableDynamicLoading>true</EnableDynamicLoading>
+        <RootNamespace>vaudiogodotmonoopenal3dtestproject</RootNamespace>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);1591</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Reference Include="vaudio">
+            <HintPath>addons\vaudio-godot-mono-3d\bin\vaudio.dll</HintPath>
+        </Reference>
+    </ItemGroup>
+
+    <!-- vaudio audio backend (managed by the vaudio plugin) -->
+    <PropertyGroup>
+        <VaudioAddonDir>addons\vaudio-godot-mono-3d</VaudioAddonDir>
+        <VaudioBackend Condition="Exists('$(MSBuildProjectDirectory)\project.godot')">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\project.godot')), '(?m)(?&lt;=^\[audio\][^\[]*^vaudio/backend=")[^"]*').Value)</VaudioBackend>
+        <VaudioBackend Condition="'$(VaudioBackend)' == ''">OpenAL</VaudioBackend>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="openal_soft_bindings" Version="1.0.10" Condition="'$(VaudioBackend)' == 'OpenAL'" />
+        <Compile Remove="$(VaudioAddonDir)\common\backend\openal\**" Condition="'$(VaudioBackend)' != 'OpenAL'" />
+        <Compile Remove="$(VaudioAddonDir)\common\backend\fmod\**" Condition="'$(VaudioBackend)' != 'FMOD'" />
+    </ItemGroup>
+    <!-- end vaudio audio backend -->
+</Project>

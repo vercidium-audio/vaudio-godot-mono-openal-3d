@@ -1,4 +1,6 @@
-namespace vaudio_godot_mono_openal;
+// AI-created
+
+namespace vaudio_godot_mono;
 
 public partial class VAWorld
 {
@@ -16,8 +18,9 @@ public partial class VAWorld
         if (Engine.IsEditorHint())
             return;
 
-        // Ensure the OpenAL device/context exists before creating reverb effects below
-        ALManager.Ensure();
+        // Ensure the audio device exists before creating reverb effects below
+        VAAudioBackend.Ensure();
+        ApplyBackendSettings();
 
         // Cache the scene root since we access it often
         SceneRoot = GetTree().CurrentScene as Node3D;
@@ -33,7 +36,7 @@ public partial class VAWorld
         world.Epsilon = Epsilon;
 
         // Reverb
-        world.MaximumGroupedEAXCount = MaximumGroupedEAXCount;
+        world.MaximumGroupedReverbCount = MaximumGroupedReverbCount;
         world.OnReverbUpdated = OnReverbUpdated;
 
         // Air absorption
@@ -59,12 +62,11 @@ public partial class VAWorld
         world.AirAbsorption.Temperature = Temperature;
         world.AirAbsorption.Pressure = Pressure;
 
-        // Create reverb effects
-        OnDeviceRecreated();
+        // Kept when re-entering the tree, since sources hold references to it
+        listenerReverbEffect ??= VAAudioBackend.Backend?.CreateReverbEffect();
 
-        // Register for device destroyed/recreated callbacks to clean up and recreate reverb effects
-        RegisterDeviceRecreatedCallback(OnDeviceRecreated);
-        RegisterDeviceDestroyedCallback(OnDeviceDestroyed);
+        // Releases and recreates the reverb effects across a full device recreation, until this node is freed
+        VAAudioBackend.AddDeviceListener(this);
 
         // Wait a frame for the scene to be fully loaded
         CallDeferred(nameof(InitializeScene));
@@ -74,6 +76,9 @@ public partial class VAWorld
 
     public override void _Notification(int what)
     {
+        if (what == NotificationPredelete)
+            VAAudioBackend.RemoveDeviceListener(this);
+
         if (what != NotificationTransformChanged)
             return;
 
@@ -93,27 +98,6 @@ public partial class VAWorld
 
         if (Scale != Vector3.One)
             Scale = Vector3.One;
-    }
-
-    void OnDeviceRecreated()
-    {
-        // Recreate the reverb effects after the device is recreated
-        listenerReverbEffect = CreateSilentReverbEffect();
-    }
-
-    void OnDeviceDestroyed()
-    {
-        // Delete all reverb effects - they contain OpenAL resources that are now invalid
-        ambientFilter?.Delete();
-        ambientFilter = null;
-
-        listenerReverbEffect?.Dispose();
-        listenerReverbEffect = null;
-
-        foreach (var effect in groupedReverbEffects)
-            effect.Dispose();
-
-        groupedReverbEffects.Clear();
     }
 
     bool listeningToTree;
@@ -141,9 +125,6 @@ public partial class VAWorld
     {
         if (Engine.IsEditorHint())
             return;
-
-        ALManager.UnregisterDeviceDestroyedCallback(OnDeviceDestroyed);
-        ALManager.UnregisterDeviceRecreatedCallback(OnDeviceRecreated);
 
         if (listeningToTree)
         {
@@ -184,7 +165,7 @@ public partial class VAWorld
             return;
         }
 
-        ALManager.Ensure();
+        VAAudioBackend.Ensure();
         
         if (listener == null)
         {
@@ -196,17 +177,17 @@ public partial class VAWorld
         }
         else
         {
-            // Sync the AL listener to our main listener
+            // Sync the backend listener to our main listener
             Vector3 listenerRotation = listener.GlobalRotation;
 
-            ALManager.ListenerPosition = listener.GlobalPosition;
-            ALManager.ListenerPitch = listenerRotation.X;
-            ALManager.ListenerYaw = listenerRotation.Y;
+            VAAudioBackend.ListenerPosition = listener.GlobalPosition;
+            VAAudioBackend.ListenerPitch = listenerRotation.X;
+            VAAudioBackend.ListenerYaw = listenerRotation.Y;
         }
 
         FollowBounds();
 
-        ALManager.Update();
+        VAAudioBackend.Update();
         world.Update();
     }
 

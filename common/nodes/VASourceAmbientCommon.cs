@@ -1,4 +1,6 @@
-namespace vaudio_godot_mono_openal;
+// Human-reviewed
+
+namespace vaudio_godot_mono;
 
 // Shared body of VASourceAmbient. Godot binds the script to nodes/VASourceAmbient.cs (the file named after the class), which must stay at that path so scenes saved by older versions still load
 public partial class VASourceAmbient
@@ -6,6 +8,7 @@ public partial class VASourceAmbient
     private VAWorld vercidiumAudio;
     private bool played = false;
     private bool warnedNoAmbience = false;
+    private bool warnedNoListenerReverb = false;
 
     Action cancelWaitForVAWorld;
 
@@ -28,9 +31,6 @@ public partial class VASourceAmbient
         cancelWaitForVAWorld?.Invoke();
         cancelWaitForVAWorld = null;
 
-        if (!Engine.IsEditorHint())
-            ALManager.UnregisterDeviceRecreatedCallback(OnDeviceRecreated);
-
         base._ExitTree();
     }
 
@@ -39,11 +39,10 @@ public partial class VASourceAmbient
         if (Engine.IsEditorHint())
             return;
 
-        // Register for a callback to re-play sounds when changing devices
-        RegisterDeviceRecreatedCallback(OnDeviceRecreated);
-
         base._Ready();
     }
+
+    protected override void ConfigureVoice(VAVoice voice) => ConfigureListenerRelativeVoice(voice);
 
     /// <summary>If true, this source is sent to the listener's reverb effect, muffled by the ambient filter. It then waits for the listener's first raytraced reverb before it plays</summary>
     [Export]
@@ -51,9 +50,12 @@ public partial class VASourceAmbient
 
     public override bool Play(float startTime)
     {
-        // Don't play until we've raytraced once, and the listener's reverb has its first EAX, so it never starts in OpenAL's default reverb
-        if (vercidiumAudio?.ambientFilter == null || (UseListenerReverb && !vercidiumAudio.IsListenerReverbReady()))
+        // Don't play until the listener has its first ambient filter, and the listener's reverb has its first reverb, so it never starts in the backend's default reverb
+        if (vercidiumAudio?.listener is not { IsAmbientFilterReady: true } || (UseListenerReverb && !vercidiumAudio.IsListenerReverbReady()))
             return false;
+
+        if (UseListenerReverb)
+            vercidiumAudio.WarnIfListenerCastsNoReverbRays(this, ref warnedNoListenerReverb);
 
         played = base.Play(startTime);
         return played;
@@ -74,39 +76,15 @@ public partial class VASourceAmbient
             warnedNoAmbience = true;
         }
 
-        // Ensure VAWorld is available
-        if (vercidiumAudio?.ambientFilter == null)
+        if (listener is not { IsAmbientFilterReady: true })
             return;
 
-        effect = UseListenerReverb ? vercidiumAudio.listenerReverbEffect : null;
-        UpdateFilter(vercidiumAudio.ambientFilter.gain, vercidiumAudio.ambientFilter.gainHF);
+        reverbEffect = UseListenerReverb ? vercidiumAudio.listenerReverbEffect : null;
+        UpdateFilter(listener.GetAmbientFilterGainLF(), listener.GetAmbientFilterGainHF());
 
         if (!played)
         {
             played = Play();
         }
-    }
-
-    void OnDeviceRecreated()
-    {
-        // Re-play if we were playing before the device was destroyed
-        if (_wasPlayingBeforeDeviceDestroyed)
-        {
-            _wasPlayingBeforeDeviceDestroyed = false;
-            Play();
-        }
-    }
-
-    bool _wasPlayingBeforeDeviceDestroyed;
-
-    public override void OnDeviceDestroyed()
-    {
-        // Track if we were playing so we can re-play after device recreation
-        _wasPlayingBeforeDeviceDestroyed = played && Looping;
-
-        // Reset played state since sources are being destroyed
-        played = false;
-
-        base.OnDeviceDestroyed();
     }
 }

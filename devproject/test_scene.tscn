@@ -1,265 +1,163 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://gj71tgr7iss2"]
 
-[ext_resource type="AudioStream" path="res://audio/speech.ogg" id="1_speech"]
-[ext_resource type="Script" path="res://test_controller.gd" id="2_controller"]
-[ext_resource type="Script" path="res://addons/vaudio-godot-mono-openal-3d/world/VAWorld.cs" id="3_world"]
-[ext_resource type="Script" path="res://addons/vaudio-godot-mono-openal-3d/common/nodes/VACustomMaterial.cs" id="4_custommaterial"]
-[ext_resource type="Script" path="res://addons/vaudio-godot-mono-openal-3d/common/nodes/VAListener.cs" id="5_listener"]
-[ext_resource type="Script" path="res://addons/vaudio-godot-mono-openal-3d/common/nodes/VASource.cs" id="6_source"]
-[ext_resource type="Script" path="res://addons/vaudio-godot-mono-openal-3d/nodes/VAVisualisation.cs" id="7_visualisation"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_concrete"]
-albedo_color = Color(0.6, 0.6, 0.6, 1)
-
-[sub_resource type="StandardMaterial3D" id="Mat_brick"]
-albedo_color = Color(0.62, 0.27, 0.2, 1)
-
-[sub_resource type="StandardMaterial3D" id="Mat_metal"]
-albedo_color = Color(0.72, 0.74, 0.78, 1)
-metallic = 1.0
-roughness = 0.3
-
-[sub_resource type="StandardMaterial3D" id="Mat_glass"]
-transparency = 1
-albedo_color = Color(0.6, 0.85, 0.95, 0.4)
-roughness = 0.1
-
-[sub_resource type="StandardMaterial3D" id="Mat_wood"]
-albedo_color = Color(0.55, 0.36, 0.2, 1)
-
-[sub_resource type="StandardMaterial3D" id="Mat_carpet"]
-albedo_color = Color(0.6, 0.2, 0.25, 1)
+[ext_resource type="AudioStream" uid="uid://dm2es6ig4v0dc" path="res://audio/speech.ogg" id="1_speech"]
+[ext_resource type="Script" uid="uid://c04dexf0loxhp" path="res://test_controller.gd" id="2_controller"]
+[ext_resource type="Script" uid="uid://ddctieu0tc84f" path="res://addons/vaudio-godot-mono-3d/world/VAWorld.cs" id="3_world"]
+[ext_resource type="Script" uid="uid://dt7vjin680gmm" path="res://addons/vaudio-godot-mono-3d/common/nodes/VADefaultMaterial.cs" id="4_buypi"]
+[ext_resource type="Script" uid="uid://be5r7gyrxter0" path="res://addons/vaudio-godot-mono-3d/common/nodes/VACustomMaterial.cs" id="4_custommaterial"]
+[ext_resource type="Script" uid="uid://bmroyop5t2dy4" path="res://addons/vaudio-godot-mono-3d/common/nodes/VAListener.cs" id="5_listener"]
+[ext_resource type="Script" uid="uid://c0c2q7ey6f6t7" path="res://addons/vaudio-godot-mono-3d/common/nodes/VASource.cs" id="6_source"]
+[ext_resource type="Script" uid="uid://h5iajht6pde6" path="res://addons/vaudio-godot-mono-3d/nodes/VAVisualisation.cs" id="7_visualisation"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_listener"]
 albedo_color = Color(0.2, 0.5, 1, 1)
 emission_enabled = true
 emission = Color(0.2, 0.5, 1, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_source"]
-albedo_color = Color(1, 0.6, 0.1, 1)
-emission_enabled = true
-emission = Color(1, 0.6, 0.1, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_floor"]
-material = SubResource("Mat_concrete")
-size = Vector3(56, 1, 32)
-
 [sub_resource type="SphereMesh" id="SphereMesh_marker_listener"]
 material = SubResource("Mat_listener")
 radius = 0.4
 height = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_source"]
+albedo_color = Color(1, 0.6, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.6, 0.1, 1)
 
 [sub_resource type="SphereMesh" id="SphereMesh_marker_source"]
 material = SubResource("Mat_source")
 radius = 0.4
 height = 0.8
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
-size = Vector3(0.6, 6, 18)
+[sub_resource type="StandardMaterial3D" id="Mat_concrete"]
+albedo_color = Color(0.6, 0.6, 0.6, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_wall"]
-material = SubResource("Mat_brick")
-size = Vector3(0.6, 6, 18)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_wall_right"]
-size = Vector3(2, 6, 18)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_right"]
-material = SubResource("Mat_brick")
-size = Vector3(2, 6, 18)
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_1"]
-radius = 3.0
-
-[sub_resource type="SphereMesh" id="SphereMesh_metal"]
-material = SubResource("Mat_metal")
-radius = 3.0
-height = 6.0
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
-radius = 1.5
-height = 8.0
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_1"]
-material = SubResource("Mat_glass")
-radius = 1.5
-height = 8.0
-
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_1"]
-height = 6.0
-radius = 1.5
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_pillar"]
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
 material = SubResource("Mat_concrete")
-top_radius = 1.5
-bottom_radius = 1.5
-height = 6.0
+size = Vector3(56, 1, 32)
 
-[sub_resource type="BoxMesh" id="BoxMesh_plank_wood"]
-material = SubResource("Mat_wood")
-size = Vector3(15, 3, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_metal"]
+albedo_color = Color(0.72, 0.74, 0.78, 1)
+metallic = 1.0
+roughness = 0.3
 
-[sub_resource type="BoxMesh" id="BoxMesh_plank_carpet"]
-material = SubResource("Mat_carpet")
-size = Vector3(15, 3, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_brick"]
+albedo_color = Color(0.62, 0.27, 0.2, 1)
 
-[sub_resource type="PrismMesh" id="PrismMesh_ramp"]
-material = SubResource("Mat_wood")
-left_to_right = 0.0
-size = Vector3(6, 3, 4)
-
-[sub_resource type="SphereMesh" id="SphereMesh_dome"]
-material = SubResource("Mat_glass")
-radius = 2.5
-height = 2.5
-is_hemisphere = true
-
-[node name="TestScene" type="Node3D"]
+[node name="TestScene" type="Node3D" unique_id=2097926050]
 script = ExtResource("2_controller")
 
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1141395290]
 transform = Transform3D(1, 0, 0, 0, 0.422618, 0.906308, 0, -0.906308, 0.422618, 0, 32.6, 15.2)
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1989638227]
 transform = Transform3D(1, 0, 0, 0, 0.642788, 0.766044, 0, -0.766044, 0.642788, 0, 10, 0)
 shadow_enabled = true
 
-[node name="VAWorld" type="Node3D" parent="."]
+[node name="VAWorld" type="Node3D" parent="." unique_id=1191282866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, -2, -16)
 script = ExtResource("3_world")
-position = Vector3(-28, -2, -16)
 Size = Vector3(56, 14, 32)
+ReverbOnly = true
 
-[node name="VACustomMaterial" type="Node" parent="VAWorld"]
+[node name="Carpet" type="Node" parent="VAWorld" unique_id=1621099027]
 script = ExtResource("4_custommaterial")
-MaterialName = "carpet"
 AbsorptionLF = 0.4
 AbsorptionHF = 0.6
 
-[node name="Listener" type="Node3D" parent="."]
+[node name="VADefaultMaterial" type="Node" parent="VAWorld" unique_id=685844121]
+script = ExtResource("4_buypi")
+MaterialType = 0
+AbsorptionLF = 1.0
+AbsorptionHF = 0.1
+Scattering = 1.0
+TransmissionLF = 1.0
+TransmissionHF = 1.0
+FlatTransmissionLF = 0.0
+FlatTransmissionHF = 0.0
+metadata/_custom_type_script = "uid://dt7vjin680gmm"
+
+[node name="Listener" type="Node3D" parent="." unique_id=148582785]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1, 0)
 script = ExtResource("5_listener")
+HasRelativeReverb = true
 OcclusionRayCount = 1024
 OcclusionBounceCount = 8
 PermeationRayCount = 256
 PermeationBounceCount = 4
 ScatteringSeed = 1765728616
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1, 0)
 
-[node name="Marker" type="MeshInstance3D" parent="Listener"]
+[node name="Marker" type="MeshInstance3D" parent="Listener" unique_id=1369373179]
 mesh = SubResource("SphereMesh_marker_listener")
 
-[node name="VASource" type="Node3D" parent="."]
+[node name="VASource" type="Node3D" parent="." unique_id=1430431671]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.537472, 5.0733376, 0)
 script = ExtResource("6_source")
 ReverbRayCount = 64
 ReverbBounceCount = 64
 ScatteringSeed = 1303946308
-Streams = [ExtResource("1_speech")]
 Looping = true
+Streams = [ExtResource("1_speech")]
 Autoplay = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, 1, 0)
 
-[node name="Marker" type="MeshInstance3D" parent="VASource"]
+[node name="Marker" type="MeshInstance3D" parent="VASource" unique_id=1541738791]
 mesh = SubResource("SphereMesh_marker_source")
 
-[node name="VAVisualisation" type="Node3D" parent="VASource"]
+[node name="VAVisualisation" type="Node3D" parent="VASource" unique_id=1521804786]
 script = ExtResource("7_visualisation")
 
-[node name="ConcreteFloor" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+[node name="ConcreteFloor" type="MeshInstance3D" parent="." unique_id=1393744625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14159393, -0.70150566, 0.03230667)
 mesh = SubResource("BoxMesh_floor")
-metadata/vercidium_audio_material = "concrete"
-
-[node name="BrickWall" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 3, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="BrickWall"]
-shape = SubResource("BoxShape3D_wall")
-metadata/vercidium_audio_material = "brick"
-
-[node name="Mesh" type="MeshInstance3D" parent="BrickWall"]
-mesh = SubResource("BoxMesh_wall")
-
-[node name="BrickWallRight" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 3, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="BrickWallRight"]
-shape = SubResource("BoxShape3D_wall_right")
-metadata/vercidium_audio_material = "brick"
-
-[node name="Mesh" type="MeshInstance3D" parent="BrickWallRight"]
-mesh = SubResource("BoxMesh_wall_right")
-
-[node name="MetalSphere" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 3, -7.5)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="MetalSphere"]
-shape = SubResource("SphereShape3D_1")
 metadata/vercidium_audio_material = "metal"
 
-[node name="Mesh" type="MeshInstance3D" parent="MetalSphere"]
-mesh = SubResource("SphereMesh_metal")
+[node name="ConcreteFloor2" type="MeshInstance3D" parent="." unique_id=404155591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28318787, 11.105418, 0.06461334)
+mesh = SubResource("BoxMesh_floor")
+metadata/vercidium_audio_material = "metal"
 
-[node name="GlassCapsule" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -7.5, 1.5, 7.5)
+[node name="ConcreteFloor5" type="MeshInstance3D" parent="." unique_id=1058612129]
+transform = Transform3D(1, 0, 0, 0, -0.033582613, -0.99943596, 0, 0.99943596, -0.033582613, 0.28318787, 11.105418, -15.181847)
+mesh = SubResource("BoxMesh_floor")
+metadata/vercidium_audio_material = "metal"
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="GlassCapsule"]
-shape = SubResource("CapsuleShape3D_1")
-metadata/vercidium_audio_material = "glass"
+[node name="ConcreteFloor6" type="MeshInstance3D" parent="." unique_id=689006061]
+transform = Transform3D(1, 0, 0, 0, -0.033582613, -0.99943596, 0, 0.99943596, -0.033582613, 0.28318787, 11.105418, 14.904915)
+mesh = SubResource("BoxMesh_floor")
+metadata/vercidium_audio_material = "metal"
 
-[node name="Mesh" type="MeshInstance3D" parent="GlassCapsule"]
-mesh = SubResource("CapsuleMesh_1")
+[node name="ConcreteFloor3" type="MeshInstance3D" parent="." unique_id=1582743667]
+transform = Transform3D(0.053912077, 0.9985457, 0, -0.9985457, 0.053912077, 0, 0, 0, 1, 26.717665, 22.912342, 0.09692001)
+mesh = SubResource("BoxMesh_floor")
+metadata/vercidium_audio_material = "metal"
 
-[node name="ConcretePillar" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -12.5)
+[node name="ConcreteFloor4" type="MeshInstance3D" parent="." unique_id=1279078355]
+transform = Transform3D(0.053912077, 0.9985457, 0, -0.9985457, 0.053912077, 0, 0, 0, 1, -28.51085, 22.912342, 0.09692001)
+mesh = SubResource("BoxMesh_floor")
+metadata/vercidium_audio_material = "metal"
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ConcretePillar"]
-shape = SubResource("CylinderShape3D_1")
-metadata/vercidium_audio_material = "concrete"
-
-[node name="Mesh" type="MeshInstance3D" parent="ConcretePillar"]
-mesh = SubResource("CylinderMesh_pillar")
-
-[node name="WoodPlank" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.5, -9)
-mesh = SubResource("BoxMesh_plank_wood")
-metadata/vercidium_audio_material = "woodindoor"
-
-[node name="CarpetPlank" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.5, 9)
-mesh = SubResource("BoxMesh_plank_carpet")
-metadata/vercidium_audio_material = "carpet"
-
-[node name="WoodRamp" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.5, 11)
-mesh = SubResource("PrismMesh_ramp")
-metadata/vercidium_audio_material = "woodindoor"
-
-[node name="GlassDome" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
-mesh = SubResource("SphereMesh_dome")
-metadata/vercidium_audio_material = "glass"
-
-[node name="ConcreteCsgBox" type="CSGBox3D" parent="."]
+[node name="ConcreteCsgBox" type="CSGBox3D" parent="." unique_id=51390547]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.5, -10)
 size = Vector3(4, 3, 4)
 material = SubResource("Mat_concrete")
 metadata/vercidium_audio_material = "concrete"
 
-[node name="MetalCsgCylinder" type="CSGCylinder3D" parent="."]
+[node name="MetalCsgCylinder" type="CSGCylinder3D" parent="." unique_id=419128290]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2, 4)
 radius = 1.0
 height = 4.0
 material = SubResource("Mat_metal")
 metadata/vercidium_audio_material = "metal"
 
-[node name="BrickCsgSphere" type="CSGSphere3D" parent="."]
+[node name="BrickCsgSphere" type="CSGSphere3D" parent="." unique_id=1628438504]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.5, 12)
 radius = 1.5
 material = SubResource("Mat_brick")
 metadata/vercidium_audio_material = "brick"
 
-[node name="UI" type="CanvasLayer" parent="."]
+[node name="UI" type="CanvasLayer" parent="." unique_id=1828460720]
 
-[node name="Label" type="Label" parent="UI"]
+[node name="Label" type="Label" parent="UI" unique_id=1260898006]
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 600.0

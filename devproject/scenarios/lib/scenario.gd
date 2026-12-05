@@ -1,3 +1,5 @@
+# AI-created
+
 extends RefCounted
 
 # Base class for devproject test scenarios, run by lib/runner.gd. Override setup/run/teardown - each may be a coroutine. teardown must restore the scene so scenarios stay order-independent.
@@ -20,19 +22,31 @@ var root: Node
 var listen := false
 var failure := ""
 
+# Set by skip(), when the machine can't run this scenario (e.g. no capture device). The runner prints SKIP instead of PASS
+var skipped := ""
+
 # Substrings of errors/warnings this scenario deliberately triggers - see expect_error()/expect_warning()
 var expected_errors: PackedStringArray = []
 var expected_warnings: PackedStringArray = []
 
+# How many times each expected_warnings entry must be logged, or -1 for at least once
+var expected_warning_counts: PackedInt32Array = []
+
 # Raytrace passes to wait after a material/ray change before reading reverb results
 const SETTLE_PASSES := 10
 
-# See wait_grouped_eax_count() and wait_grouped_eax_baseline()
-const GROUPED_EAX_TIMEOUT_MS := 10000
-const GROUPED_EAX_STABLE_MS := 2000
+# See wait_grouped_reverb_count() and wait_grouped_reverb_baseline()
+const GROUPED_REVERB_TIMEOUT_MS := 10000
+const GROUPED_REVERB_STABLE_MS := 2000
 
 # Seconds before the runner gives up on this scenario and fails the run, before the listen stretch is applied
 var timeout_seconds := 60.0
+
+# Audio backends (runner.gd --backend=) this scenario can run on, or empty for any. The runner skips it on the others
+var requires_backends: PackedStringArray = []
+
+# Drives playback through the audio backend, so it's in the --backend-smoke pass that checks each non-default backend
+var backend_smoke := false
 
 func setup() -> void:
 	pass
@@ -53,9 +67,14 @@ func expect_error(substring: String) -> void:
 	expected_errors.append(substring)
 	print("[devproject] EXPECT_ERROR %s" % substring)
 
-# Call before triggering a warning on purpose. The runner fails the scenario if no warning containing this text is logged - warnings never fail a run otherwise, so there's nothing for godottest.cs to ignore
-func expect_warning(substring: String) -> void:
+# Call before triggering a warning on purpose. The runner fails the scenario if no warning containing this text is logged, or with count >= 0 if it isn't logged exactly that many times - warnings never fail a run otherwise, so there's nothing for godottest.cs to ignore
+func expect_warning(substring: String, count := -1) -> void:
 	expected_warnings.append(substring)
+	expected_warning_counts.append(count)
+
+# Call from run() and return when the machine can't run this scenario. A failure recorded before or after still fails it
+func skip(reason: String) -> void:
+	skipped = reason
 
 func check(condition: bool, reason: String) -> void:
 	if not condition:
@@ -90,8 +109,8 @@ func measure_muffling(label: String, banner: String, source: Node = null) -> Vec
 	print("[devproject] %s -> muffling LF %.4f HF %.4f" % [label, muffling.x, muffling.y])
 	return muffling
 
-# Adds a looping, autoplaying VASource that plays the scene source's streams. Freed emitters linger until their reverb tails finish - see wait_grouped_eax_count()
-func spawn_source(source_name: String, position, scattering_seed: int, looping := true, autoplay := true) -> Node:
+# Adds a looping, autoplaying VASource that plays the scene source's streams. Freed emitters linger until their reverb tails finish - see wait_grouped_reverb_count()
+func spawn_source(source_name: String, position, scattering_seed: int, looping := true, autoplay := true, raytrace_once := false) -> Node:
 	var source := VA.create_node(root.world, "VASource")
 	source.name = source_name
 	source.position = position
@@ -101,6 +120,7 @@ func spawn_source(source_name: String, position, scattering_seed: int, looping :
 	VA.set_value(source, "reverb_ray_count", 64)
 	VA.set_value(source, "reverb_bounce_count", 64)
 	VA.set_value(source, "scattering_seed", scattering_seed)
+	VA.set_value(source, "raytrace_once", raytrace_once)
 	root.add_child(source)
 	return source
 
@@ -112,28 +132,28 @@ func spawn_leech(node_name: String, parent: Node) -> Node:
 	parent.add_child(node)
 	return node
 
-# Freed emitters stay in the world until their reverb tails finish, so this polls for the grouped EAX count to reach target rather than waiting a fixed number of passes. Fails the scenario if it never does, so a teardown that leaves groups behind is blamed instead of the next scenario. Returns the last count seen
-func wait_grouped_eax_count(target: int, timeout_ms := GROUPED_EAX_TIMEOUT_MS) -> int:
+# Freed emitters stay in the world until their reverb tails finish, so this polls for the grouped reverb count to reach target rather than waiting a fixed number of passes. Fails the scenario if it never does, so a teardown that leaves groups behind is blamed instead of the next scenario. Returns the last count seen
+func wait_grouped_reverb_count(target: int, timeout_ms := GROUPED_REVERB_TIMEOUT_MS) -> int:
 	var started := Time.get_ticks_msec()
-	var count := VA.grouped_eax_count(root.world)
+	var count := VA.grouped_reverb_count(root.world)
 	while count != target and Time.get_ticks_msec() - started < timeout_ms:
 		await wait_raytraced()
-		count = VA.grouped_eax_count(root.world)
-	check(count == target, "grouped EAX count %d didn't return to %d within %d s" % [count, target, timeout_ms / 1000])
+		count = VA.grouped_reverb_count(root.world)
+	check(count == target, "grouped reverb count %d didn't return to %d within %d s" % [count, target, timeout_ms / 1000])
 	return count
 
-# Scenes are reused between scenarios, so an earlier scenario's freed emitters can still be in the grouped EAX blend. Waits until the count has held for GROUPED_EAX_STABLE_MS before returning it as the baseline
-func wait_grouped_eax_baseline(timeout_ms := GROUPED_EAX_TIMEOUT_MS) -> int:
+# Scenes are reused between scenarios, so an earlier scenario's freed emitters can still be in the grouped reverb blend. Waits until the count has held for GROUPED_REVERB_STABLE_MS before returning it as the baseline
+func wait_grouped_reverb_baseline(timeout_ms := GROUPED_REVERB_TIMEOUT_MS) -> int:
 	await wait_raytraced(SETTLE_PASSES)
 	var started := Time.get_ticks_msec()
-	var count := VA.grouped_eax_count(root.world)
+	var count := VA.grouped_reverb_count(root.world)
 	var stable_since := started
-	while Time.get_ticks_msec() - stable_since < GROUPED_EAX_STABLE_MS:
+	while Time.get_ticks_msec() - stable_since < GROUPED_REVERB_STABLE_MS:
 		if Time.get_ticks_msec() - started >= timeout_ms:
-			fail("grouped EAX count never settled within %d s, last count %d" % [timeout_ms / 1000, count])
+			fail("grouped reverb count never settled within %d s, last count %d" % [timeout_ms / 1000, count])
 			break
 		await wait_raytraced()
-		var latest := VA.grouped_eax_count(root.world)
+		var latest := VA.grouped_reverb_count(root.world)
 		if latest != count:
 			count = latest
 			stable_since = Time.get_ticks_msec()

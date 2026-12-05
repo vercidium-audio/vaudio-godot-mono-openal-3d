@@ -1,4 +1,6 @@
-namespace vaudio_godot_mono_openal;
+// Human-created
+
+namespace vaudio_godot_mono;
 
 public partial class VASourceLeech
 {
@@ -19,8 +21,8 @@ public partial class VASourceLeech
     /// <summary>
     /// Current muffling filter state (direct/dry path only). 0 until the listener has raytraced the parent emitter at least once
     /// </summary>
-    public float GainLF => filter?.gain ?? 0;
-    public float GainHF => filter?.gainHF ?? 0;
+    public float GainLF => mufflingFilter?.GainLF ?? 0;
+    public float GainHF => mufflingFilter?.RelativeGainHF ?? 0;
 
     readonly VABoundsPlayback playback = new();
 
@@ -44,19 +46,6 @@ public partial class VASourceLeech
             emitter = null;
             LogWarning($"{Name}: This source will never play. VASourceLeech nodes can't be a child of a VAListener node. Use a VASourceRelative instead.");
             return;
-        }
-
-        // Register for a callback to re-play sounds when changing devices
-        RegisterDeviceRecreatedCallback(OnDeviceRecreated);
-    }
-
-    void OnDeviceRecreated()
-    {
-        // Re-play if we were playing before the device was destroyed
-        if (_wasPlayingBeforeDeviceDestroyed)
-        {
-            _wasPlayingBeforeDeviceDestroyed = false;
-            Play();
         }
     }
 
@@ -104,35 +93,14 @@ public partial class VASourceLeech
             return;
 
         // Copies the parent VAEmitter's muffling and reverb, which it updates in its own _Process before this child's. The effect is null if it casts no reverb rays
-        effect = emitter.effect;
+        reverbEffect = emitter.reverbEffect;
         UpdateFilter(emitter.MufflingGainLF, emitter.MufflingGainHF, true);
-    }
-
-    bool _wasPlayingBeforeDeviceDestroyed = false;
-
-    public override void OnDeviceDestroyed()
-    {
-        // Track if we were playing so we can re-play after device recreation
-        _wasPlayingBeforeDeviceDestroyed = playback.AutoplayDone && Looping;
-
-        // Reset played state since sources are being destroyed
-        playback.AutoplayDone = false;
-
-        base.OnDeviceDestroyed();
     }
 
     public override void _ExitTree()
     {
-        if (Engine.IsEditorHint())
-        {
-            base._ExitTree();
-            return;
-        }
-
-        // Unregister the device recreated callback (only registered when not in editor)
-        ALManager.UnregisterDeviceRecreatedCallback(OnDeviceRecreated);
-
-        emitter = null;
+        if (!Engine.IsEditorHint())
+            emitter = null;
 
         base._ExitTree();
     }
