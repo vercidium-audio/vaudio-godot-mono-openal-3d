@@ -34,7 +34,7 @@ const REMOVED_PATHS := [
 const SCENE_PATH := "user://scripts_legacy_paths.tscn"
 
 func run() -> void:
-	var addon: String = root.world.get_script().resource_path.get_base_dir().get_base_dir()
+	var addon := VA.addon_dir(root.world)
 	var dim := "3D" if addon.ends_with("-3d") else "2D"
 
 	for relative in SCRIPT_PATHS:

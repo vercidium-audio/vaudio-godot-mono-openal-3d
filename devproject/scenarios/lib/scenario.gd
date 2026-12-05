@@ -48,6 +48,9 @@ var requires_backends: PackedStringArray = []
 # Drives playback through the audio backend, so it's in the --backend-smoke pass that checks each non-default backend
 var backend_smoke := false
 
+# Runs only when the backend's library was deliberately left out (runner.gd --missing-backend-lib, from godottest --no-fmod-lib), and every other scenario is skipped then
+var missing_backend_lib := false
+
 func setup() -> void:
 	pass
 

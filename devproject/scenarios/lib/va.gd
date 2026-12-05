@@ -53,9 +53,13 @@ static func connect_signal(node: Object, signal_name: String, callable: Callable
 		return
 	node.connect(name, callable)
 
+# The addon folder, e.g. res://addons/vaudio-godot-mono-3d, found from the world's own script (world/VAWorld.cs)
+static func addon_dir(world: Node) -> String:
+	return world.get_script().resource_path.get_base_dir().get_base_dir()
+
 # Creates a plugin node by class name, e.g. "VADefaultMaterial". C# nodes aren't in ClassDB, so find the script next to the world's own script in the addon
 static func create_node(world: Node, type: String) -> Node:
-	var addon: String = world.get_script().resource_path.get_base_dir().get_base_dir()
+	var addon := addon_dir(world)
 	for folder in ["common/nodes", "nodes", "common/player", "player"]:
 		var path := "%s/%s/%s.cs" % [addon, folder, type]
 		if ResourceLoader.exists(path):
@@ -206,6 +210,15 @@ static func active_hrtf(world: Node) -> String:
 static func set_hrtf_enabled(world: Node, value: bool) -> bool:
 	return world.get_script().SetHrtfEnabled(value)
 
+# The backend's output devices, without "System Default"
+static func output_devices(world: Node) -> PackedStringArray:
+	return PackedStringArray(world.get_script().GetAvailableDevices())
+
+# "System Default" or empty selects the system default. Returns true, since the C# SetOutputDevice reports failures as backend errors only
+static func set_output_device(world: Node, device_name: String) -> bool:
+	world.get_script().SetOutputDevice(device_name)
+	return true
+
 # Fully recreates the output device, like a device switch that can't reopen in place
 static func recreate_device(world: Node) -> bool:
 	return world.get_script().RecreateDevice()
@@ -228,6 +241,14 @@ static func backend_name(world: Node) -> String:
 
 static func is_backend_initialised(world: Node) -> bool:
 	return world.get_script().IsBackendInitialised()
+
+# Only the editor plugin registers the audio/vaudio/* settings and hides the unselected backend's, so a game does what plugin_main.gd does
+static func register_project_settings(world: Node) -> void:
+	var settings: GDScript = load(addon_dir(world) + "/common/editor/VAProjectSettings.gd")
+	settings.register()
+	var update := Callable(settings, "update_backend_visibility")
+	if not ProjectSettings.settings_changed.is_connected(update):
+		ProjectSettings.settings_changed.connect(update)
 
 # The reverb send level (0-1) of a player's most recent voice after distance attenuation, or -1 when it isn't sending or the backend doesn't report it (only FMOD does)
 static func reverb_send_level(world: Node, player: Node) -> float:

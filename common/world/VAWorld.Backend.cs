@@ -7,6 +7,9 @@ public partial class VAWorld
 {
     public static void RefreshOutputDeviceList() => VAAudioBackend.RefreshDeviceLists();
 
+    public static string[] GetAvailableDevices() => VAAudioBackend.GetOutputDevices();
+    public static void SetOutputDevice(string deviceName) => VAAudioBackend.SetOutputDevice(deviceName);
+
     public static string[] GetAvailableHrtfs() => VAAudioBackend.GetAvailableHrtfs().ToArray();
     public static bool SetHrtf(string name) => VAAudioBackend.SetHrtf(name);
     public static string GetHrtf() => VAAudioBackend.GetHrtf();

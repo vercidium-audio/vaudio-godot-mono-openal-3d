@@ -9,6 +9,7 @@ extends Node
 #   --mute            set VAWorld.master_volume (the OpenAL listener gain) to 0 so headless runs are silent. Also applied by test_controller.gd's _enter_tree
 #   --backend=name    the audio backend the project runs on (default openal; godottest --backend selects it via override.cfg). Scenarios whose requires_backends doesn't include it are skipped
 #   --backend-smoke   only run scenarios with backend_smoke set (the playback-related ones), for checking a non-default backend
+#   --missing-backend-lib   the backend's library was left out on purpose (godottest --no-fmod-lib), so only scenarios with missing_backend_lib set run
 # Skipped scenarios print "[devproject] SKIP name: reason", even when named in --scenarios=, and the run fails if every scenario was skipped. A scenario can also skip itself at runtime with skip() (e.g. no capture device), which prints SKIP instead of PASS
 # A scenario also fails if the audio backend's error count (VA.backend_error_count) went up while it ran, so "no backend errors" is checked on every backend
 
@@ -44,6 +45,7 @@ func _run_scenarios() -> void:
 	var args := OS.get_cmdline_user_args()
 	var listen := args.has("--listen")
 	var backend_smoke := args.has("--backend-smoke")
+	var missing_backend_lib := args.has("--missing-backend-lib")
 	var backend := DEFAULT_BACKEND
 	var names: Array[String] = []
 
@@ -77,7 +79,7 @@ func _run_scenarios() -> void:
 			continue
 
 		var scenario = script.new()
-		var skip_reason := _skip_reason(scenario, backend, backend_smoke)
+		var skip_reason := _skip_reason(scenario, backend, backend_smoke, missing_backend_lib)
 		if skip_reason.is_empty():
 			to_run.append([scenario_name, scenario])
 		else:
@@ -125,11 +127,15 @@ func _run_scenarios() -> void:
 	get_tree().quit(0 if failed == 0 else 1)
 
 # Why a scenario doesn't run on this backend/pass, or empty if it does
-func _skip_reason(scenario, backend: String, backend_smoke: bool) -> String:
+func _skip_reason(scenario, backend: String, backend_smoke: bool, missing_backend_lib: bool) -> String:
 	if not scenario.requires_backends.is_empty() and not scenario.requires_backends.has(backend):
 		return "requires backend %s, running on %s" % [", ".join(scenario.requires_backends), backend]
 	if backend_smoke and not scenario.backend_smoke:
 		return "not a backend smoke scenario"
+	if missing_backend_lib and not scenario.missing_backend_lib:
+		return "needs the backend's library, which this run left out"
+	if scenario.missing_backend_lib and not missing_backend_lib:
+		return "needs the backend's library left out (godottest --no-fmod-lib)"
 	return ""
 
 # Read through the current scene's world rather than scenario.root's, since a scenario may change scenes and free its root

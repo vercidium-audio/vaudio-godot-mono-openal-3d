@@ -334,7 +334,7 @@ public partial class VAWorld
 
     int _MaximumGroupedReverbCount = 3;
     /// <summary>
-    /// The maximum number of grouped reverb reverb properties created for all emitters. Higher values increase accuracy but are more expensive to run
+    /// The maximum number of grouped reverb properties created for all emitters. Higher values increase accuracy but are more expensive to run
     /// </summary>
     /// <exception cref="ArgumentException">Thrown if &lt; 1</exception>
     [Export]

@@ -40,6 +40,10 @@ static func _backend_block(addon_name: String) -> String:
 
 # Returns the updated .csproj text, or the same text when it's already up to date
 static func update(content: String, addon_name: String) -> String:
+	# The 1.11 addons were named vaudio-godot-mono-openal-{2d,3d}
+	var legacy_addon := addon_name.replace("vaudio-godot-mono-", "vaudio-godot-mono-openal-")
+	content = content.replace("addons\\%s\\" % legacy_addon, "addons\\%s\\" % addon_name)
+
 	if "vaudio.dll" not in content:
 		content = _insert(content, _reference(addon_name))
 

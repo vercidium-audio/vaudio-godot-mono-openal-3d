@@ -137,11 +137,13 @@ public static partial class VAAudioBackend
             { "name", "audio/vaudio/output_device" },
             { "type", (int)Variant.Type.String },
             { "hint", (int)PropertyHint.Enum },
-            { "hint_string", string.Join(",", [DefaultDeviceLabel, .. Backend.GetOutputDevices()]) }
+            { "hint_string", string.Join(",", [DefaultDeviceLabel, .. GetOutputDevices()]) }
         });
 
         Backend.RefreshSettingHints();
     }
+
+    public static string[] GetOutputDevices() => Backend?.GetOutputDevices() ?? [];
 
     public static string[] GetCaptureDevices() => Backend?.GetCaptureDevices() ?? [];
 
