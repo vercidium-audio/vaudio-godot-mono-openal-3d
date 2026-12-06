@@ -149,6 +149,12 @@ public sealed partial class FMODBackend : VAAudioBackendBase
             voice.ApplyRolloff();
     }
 
+    protected override void ApplyReferenceFrequencies()
+    {
+        foreach (var voice in _voices)
+            voice.ApplyCrossovers();
+    }
+
     protected override void ApplyMetersPerUnit(float metersPerUnit) => Apply3DSettings();
     protected override void ApplySpeedOfSound(float speedOfSound) => Apply3DSettings();
     protected override void ApplyDopplerScale(float scale) => Apply3DSettings();

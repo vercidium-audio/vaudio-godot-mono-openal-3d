@@ -111,6 +111,26 @@ public static partial class VAAudioBackend
         }
     }
 
+    public static float ReferenceFrequencyLF
+    {
+        get => Backend?.ReferenceFrequencyLF ?? 300;
+        set
+        {
+            if (Backend != null)
+                Backend.ReferenceFrequencyLF = value;
+        }
+    }
+
+    public static float ReferenceFrequencyHF
+    {
+        get => Backend?.ReferenceFrequencyHF ?? 4000;
+        set
+        {
+            if (Backend != null)
+                Backend.ReferenceFrequencyHF = value;
+        }
+    }
+
     // Node logic rather than a backend setting: sources silence their own direct path
     public static bool ReverbOnly { get; set; }
 

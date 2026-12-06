@@ -6,10 +6,9 @@ namespace vaudio_godot_mono;
 
 sealed unsafe class FMODVoice : VAVoice
 {
-    // Matches the EFX reference frequencies the SDK's GainLF and GainHF describe
-    // TODO - allow the user to customise these
-    const float LowCrossover = 250;
-    const float HighCrossover = 5000;
+    // THREE_EQ's crossover range
+    const float MinCrossover = 10;
+    const float MaxCrossover = 22000;
 
     // THREE_EQ's lowest gain
     internal const float SilenceDecibels = -80;
@@ -273,9 +272,40 @@ sealed unsafe class FMODVoice : VAVoice
         if (!backend.Check(backend.System.createDSPByType(FMOD.DSP_TYPE.THREE_EQ, out dsp), "System::createDSPByType"))
             return false;
 
-        backend.Check(dsp.setParameterFloat((int)FMOD.DSP_THREE_EQ.LOWCROSSOVER, LowCrossover), "DSP::setParameterFloat");
-        backend.Check(dsp.setParameterFloat((int)FMOD.DSP_THREE_EQ.HIGHCROSSOVER, HighCrossover), "DSP::setParameterFloat");
+        SetCrossovers(dsp);
         return AddToChannel(ref dsp);
+    }
+
+    // Splits the EQ's bands at the world's reference frequencies, which the SDK's GainLF and GainHF describe
+    void SetCrossovers(FMOD.DSP dsp)
+    {
+        backend.Check(dsp.setParameterFloat((int)FMOD.DSP_THREE_EQ.LOWCROSSOVER, Math.Clamp(backend.ReferenceFrequencyLF, MinCrossover, MaxCrossover)), "DSP::setParameterFloat");
+        backend.Check(dsp.setParameterFloat((int)FMOD.DSP_THREE_EQ.HIGHCROSSOVER, Math.Clamp(backend.ReferenceFrequencyHF, MinCrossover, MaxCrossover)), "DSP::setParameterFloat");
+    }
+
+    // Called by the backend when the world's reference frequencies change
+    internal void ApplyCrossovers()
+    {
+        if (!backend.IsInitialised)
+            return;
+
+        if (eq.hasHandle())
+            SetCrossovers(eq);
+
+        if (sendEQ.hasHandle())
+            SetCrossovers(sendEQ);
+    }
+
+    internal override float[] EQCrossovers => [.. GetCrossovers(eq), .. GetCrossovers(sendEQ)];
+
+    float[] GetCrossovers(FMOD.DSP dsp)
+    {
+        if (!dsp.hasHandle() || !backend.IsInitialised)
+            return [-1, -1];
+
+        backend.Check(dsp.getParameterFloat((int)FMOD.DSP_THREE_EQ.LOWCROSSOVER, out float low), "DSP::getParameterFloat");
+        backend.Check(dsp.getParameterFloat((int)FMOD.DSP_THREE_EQ.HIGHCROSSOVER, out float high), "DSP::getParameterFloat");
+        return [low, high];
     }
 
     // Adds the SEND and its EQ the first time the voice sends to a reverb effect. Most voices never do

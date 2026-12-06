@@ -45,6 +45,9 @@ public abstract class VAVoice : IDisposable
     // The reverb send's level (0-1) after distance attenuation, or -1 when not sending or the backend doesn't report it. For tests
     internal virtual float ReverbSendLevel => -1;
 
+    // The EQ crossovers: muffling low, muffling high, send low, send high (-1 for an EQ the voice doesn't have), or empty when the backend doesn't report them. For tests
+    internal virtual float[] EQCrossovers => [];
+
     public abstract void Dispose();
 }
 

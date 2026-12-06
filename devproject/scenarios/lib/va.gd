@@ -253,3 +253,7 @@ static func register_project_settings(world: Node) -> void:
 # The reverb send level (0-1) of a player's most recent voice after distance attenuation, or -1 when it isn't sending or the backend doesn't report it (only FMOD does)
 static func reverb_send_level(world: Node, player: Node) -> float:
 	return world.get_script().GetReverbSendLevel(player)
+
+# The THREE_EQ crossovers of a player's most recent voice: [muffling low, muffling high, send low, send high], -1 for an EQ it doesn't have. Empty when the backend doesn't report them (only FMOD does)
+static func voice_eq_crossovers(world: Node, player: Node) -> Array:
+	return Array(world.get_script().GetVoiceEQCrossovers(player))

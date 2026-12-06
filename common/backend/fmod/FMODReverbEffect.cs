@@ -81,7 +81,7 @@ sealed class FMODReverbEffect : VAReverbEffect
         SetReverbParam(FMOD.DSP_SFXREVERB.LOWSHELFFREQUENCY, Math.Clamp(reverb.LFReference, 20, 1000));
         SetReverbParam(FMOD.DSP_SFXREVERB.LOWSHELFGAIN, Math.Clamp(reverb.LowShelfGain, -36, 12));
         SetReverbParam(FMOD.DSP_SFXREVERB.HIGHCUT, Math.Clamp(reverb.HighCut, 20, 20000));
-        SetReverbParam(FMOD.DSP_SFXREVERB.EARLYLATEMIX, Math.Clamp(reverb.EarlyLateMix, 0, 100));
+        SetReverbParam(FMOD.DSP_SFXREVERB.EARLYLATEMIX, Math.Clamp(reverb.EarlyLateMix * 100, 0, 100));
         // GainLF/GainHF also carry the reverb's overall level in OpenAL (band share x energy scale), which HighCut/LowShelfGain don't, so apply the louder one here
         float bandGain = MathF.Max(MathF.Max(reverb.GainLF, reverb.GainHF), 0.0001f);
         SetReverbParam(FMOD.DSP_SFXREVERB.WETLEVEL, Math.Clamp(reverb.WetLevel + 20f * MathF.Log10(bandGain), -80, 20));

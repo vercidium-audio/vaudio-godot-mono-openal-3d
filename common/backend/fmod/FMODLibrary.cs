@@ -11,7 +11,7 @@ namespace vaudio_godot_mono;
 internal static class FMODLibrary
 {
     // The FMOD Engine 2.03 Linux library's SONAME, which libfmod.so links to. Must match VA_FMOD_LINUX_SONAME in the native plugin
-    const string LinuxSoname = "libfmod.so.15";
+    const string LinuxSoname = "libfmod.so.14";
 
     // The names to look for, the first being the one fmod.cs's DllImport("fmod") resolves to. Linux's libfmod.so is a symlink to the versioned file, which a copy may not keep
     static string[] FileNames => OperatingSystem.IsWindows() ? ["fmod.dll"] : OperatingSystem.IsMacOS() ? ["libfmod.dylib"] : ["libfmod.so", LinuxSoname];

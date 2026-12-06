@@ -36,10 +36,15 @@ public partial class VAWorld
         { nameof(MetersPerUnit), VAAudioBackend.MetersPerUnit },
         { nameof(SpeedOfSound), VAAudioBackend.SpeedOfSound },
         { nameof(ReverbOnly), VAAudioBackend.ReverbOnly },
+        { nameof(ReferenceFrequencyLF), VAAudioBackend.ReferenceFrequencyLF },
+        { nameof(ReferenceFrequencyHF), VAAudioBackend.ReferenceFrequencyHF },
     };
 
     // The reverb send level (0-1) of a player's most recent voice, or -1 when it has none or the backend doesn't report it (only FMOD does). For tests
     public static float GetReverbSendLevel(Node player) => (player as VAPlayer)?.LastVoice?.ReverbSendLevel ?? -1;
+
+    // The EQ crossovers of a player's most recent voice: muffling low, muffling high, send low, send high (-1 for an EQ it doesn't have), or empty when the backend doesn't report them (only FMOD does). For tests
+    public static float[] GetVoiceEQCrossovers(Node player) => (player as VAPlayer)?.LastVoice?.EQCrossovers ?? [];
 
     // The backend's settings are global, so the last VAWorld to enter the tree pushes all of its own
     void ApplyBackendSettings()
@@ -50,5 +55,7 @@ public partial class VAWorld
         VAAudioBackend.MetersPerUnit = MetersPerUnit;
         VAAudioBackend.SpeedOfSound = SpeedOfSound;
         VAAudioBackend.ReverbOnly = ReverbOnly;
+        VAAudioBackend.ReferenceFrequencyLF = ReferenceFrequencyLF;
+        VAAudioBackend.ReferenceFrequencyHF = ReferenceFrequencyHF;
     }
 }

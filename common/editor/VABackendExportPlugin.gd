@@ -57,7 +57,7 @@ static func _fmod_library_names(os_name: String) -> PackedStringArray:
 		"windows":
 			return PackedStringArray(["fmod.dll"])
 		"linux":
-			return PackedStringArray(["libfmod.so", "libfmod.so.15"])
+			return PackedStringArray(["libfmod.so", "libfmod.so.14"])
 		"macos":
 			return PackedStringArray(["libfmod.dylib"])
 

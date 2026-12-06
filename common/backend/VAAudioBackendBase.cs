@@ -76,6 +76,23 @@ public abstract class VAAudioBackendBase
         set => UpdateProperty(ref dopplerScale, MathF.Max(0, value), ApplyDopplerScale);
     }
 
+    float referenceFrequencyLF = 300;
+    float referenceFrequencyHF = 4000;
+
+    /// <summary>Low-frequency reference (Hz) for air absorption, reverb, material scattering, and muffling (FMOD only)</summary>
+    public float ReferenceFrequencyLF
+    {
+        get => referenceFrequencyLF;
+        set => UpdateProperty(ref referenceFrequencyLF, MathF.Max(0.0001f, value), _ => ApplyReferenceFrequencies());
+    }
+
+    /// <summary>High-frequency reference (Hz) for air absorption, reverb, material scattering, and muffling (FMOD only)</summary>
+    public float ReferenceFrequencyHF
+    {
+        get => referenceFrequencyHF;
+        set => UpdateProperty(ref referenceFrequencyHF, MathF.Max(0.0001f, value), _ => ApplyReferenceFrequencies());
+    }
+
     Vector3 listenerPosition;
     Vector3 listenerVelocity;
     Vector3 listenerForward = new(0, 0, -1);
@@ -105,6 +122,7 @@ public abstract class VAAudioBackendBase
         ApplyMetersPerUnit(metersPerUnit);
         ApplySpeedOfSound(speedOfSound);
         ApplyDopplerScale(dopplerScale);
+        ApplyReferenceFrequencies();
         ApplyListenerPosition(listenerPosition);
         ApplyListenerVelocity(listenerVelocity);
         ApplyListenerOrientation(listenerForward, listenerUp);
@@ -115,6 +133,9 @@ public abstract class VAAudioBackendBase
     protected abstract void ApplyMetersPerUnit(float metersPerUnit);
     protected abstract void ApplySpeedOfSound(float speedOfSound);
     protected abstract void ApplyDopplerScale(float scale);
+
+    // OpenAL's filters are fixed at 250 / 5000 Hz, so only some backends can follow these
+    protected virtual void ApplyReferenceFrequencies() { }
     protected abstract void ApplyListenerPosition(Vector3 position);
     protected abstract void ApplyListenerVelocity(Vector3 velocity);
     protected abstract void ApplyListenerOrientation(Vector3 forward, Vector3 up);
