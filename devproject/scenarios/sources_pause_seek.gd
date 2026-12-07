@@ -46,6 +46,8 @@ func check_pause_resume(source: Node) -> void:
 	check(VA.is_stream_paused(source), "stream_paused didn't stick")
 	check(not VA.is_playing(source), "is_playing() is true while paused")
 
+	# FMOD applies the pause on its mixer thread, so a mix block already in flight can still move the time once (~21 ms)
+	await step("pausing", 0.1)
 	var paused_at := VA.playback_time(source)
 	check(paused_at > 0.0, "the playback time is 0 after playing for a while")
 	await step("silence, paused", 0.5)
