@@ -1,4 +1,6 @@
-namespace vaudio_godot_mono_openal;
+// Human-created
+
+namespace vaudio_godot_mono;
 
 public partial class VAEmitter
 {
@@ -129,21 +131,21 @@ public partial class VAEmitter
         }
     }
 
-    bool _AffectsGroupedEAX = false;
+    bool _AffectsGroupedReverb = false;
     /// <summary>
-    /// Controls whether this Emitter's EAX is blended to produced grouped EAX. Set this to false for listener emitters.
+    /// Controls whether this Emitter's reverb is blended to produced grouped reverb. Set this to false for listener emitters.
     /// Mutually exclusive with HasRelativeReverb - both can't be true at the same time.
     /// </summary>
     [Export]
-    public bool AffectsGroupedEAX
+    public bool AffectsGroupedReverb
     {
-        get => _AffectsGroupedEAX;
+        get => _AffectsGroupedReverb;
         set
         {
-            _AffectsGroupedEAX = value;
+            _AffectsGroupedReverb = value;
 
             if (emitter != null)
-                emitter.AffectsGroupedEAX = value;
+                emitter.AffectsGroupedReverb = value;
 
             if (value)
                 HasRelativeReverb = false;
@@ -168,7 +170,7 @@ public partial class VAEmitter
     bool _HasRelativeReverb = false;
     /// <summary>
     /// Whether this emitter is used as a reference point for calculating relative reverb gain and direction.
-    /// Mutually exclusive with AffectsGroupedEAX - both can't be true at the same time.
+    /// Mutually exclusive with AffectsGroupedReverb - both can't be true at the same time.
     /// </summary>
     [Export]
     public bool HasRelativeReverb
@@ -182,7 +184,7 @@ public partial class VAEmitter
                 emitter.HasRelativeReverb = value;
 
             if (value)
-                AffectsGroupedEAX = false;
+                AffectsGroupedReverb = false;
         }
     }
 
@@ -488,7 +490,7 @@ public partial class VAEmitter
     [ExportGroup("Clustering")]
 
     bool _ClusteringEnabled = false;
-    /// <summary>Whether this emitter can share its rays with other nearby emitters that also have clustering enabled. Emitters in a cluster share the same reverb, EAX and ambience results</summary>
+    /// <summary>Whether this emitter can share its rays with other nearby emitters that also have clustering enabled. Emitters in a cluster share the same reverb and ambience results</summary>
     [Export]
     public bool ClusteringEnabled
     {

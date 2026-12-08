@@ -1,3 +1,5 @@
+# AI-created
+
 extends "res://scenarios/lib/scenario.gd"
 
 # Keeps the reverb room's LF absorption fixed and raises only HF absorption - the reverb should get darker, not shorter. The world only reports one broadband decay time, so "not shorter" is checked against a control step that absorbs both bands equally
@@ -20,7 +22,7 @@ func _init() -> void:
 	scene = REVERB_ROOM
 
 func setup() -> void:
-	material = root.world.get_node("RoomMaterial")
+	material = root.world.get_node("Room")
 	original_lf = VA.get_value(material, "absorption_lf")
 	original_hf = VA.get_value(material, "absorption_hf")
 	VA.set_value(material, "absorption_lf", ABSORPTION_LF)
@@ -60,17 +62,17 @@ func measure(banner: String) -> Dictionary:
 	await wait_raytraced(SETTLE_PASSES)
 	await step(banner, 1.0)
 
-	var index := VA.grouped_eax_index(root.source)
+	var index := VA.grouped_reverb_index(root.source)
 	if index < 0:
 		return {}
 
-	var gain_lf := VA.grouped_eax_gain_lf(root.world, index)
-	var gain_hf := VA.grouped_eax_gain_hf(root.world, index)
+	var gain_lf := VA.grouped_reverb_gain_lf(root.world, index)
+	var gain_hf := VA.grouped_reverb_gain_hf(root.world, index)
 	return {
 		"gain_lf": gain_lf,
 		"gain_hf": gain_hf,
 		"ratio": gain_hf / gain_lf if gain_lf > 0.0 else 0.0,
-		"decay": VA.grouped_eax_decay_time(root.world, index),
+		"decay": VA.grouped_reverb_decay_time(root.world, index),
 	}
 
 func teardown() -> void:

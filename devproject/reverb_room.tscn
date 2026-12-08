@@ -2,10 +2,10 @@
 
 [ext_resource type="AudioStream" path="res://audio/speech.ogg" id="1_speech"]
 [ext_resource type="Script" path="res://test_controller.gd" id="2_controller"]
-[ext_resource type="Script" path="res://addons/vaudio-godot-mono-openal-3d/world/VAWorld.cs" id="3_world"]
-[ext_resource type="Script" path="res://addons/vaudio-godot-mono-openal-3d/common/nodes/VACustomMaterial.cs" id="4_custommaterial"]
-[ext_resource type="Script" path="res://addons/vaudio-godot-mono-openal-3d/common/nodes/VAListener.cs" id="5_listener"]
-[ext_resource type="Script" path="res://addons/vaudio-godot-mono-openal-3d/common/nodes/VASource.cs" id="6_source"]
+[ext_resource type="Script" path="res://addons/vaudio-godot-mono-3d/world/VAWorld.cs" id="3_world"]
+[ext_resource type="Script" path="res://addons/vaudio-godot-mono-3d/common/nodes/VACustomMaterial.cs" id="4_custommaterial"]
+[ext_resource type="Script" path="res://addons/vaudio-godot-mono-3d/common/nodes/VAListener.cs" id="5_listener"]
+[ext_resource type="Script" path="res://addons/vaudio-godot-mono-3d/common/nodes/VASource.cs" id="6_source"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_room"]
 albedo_color = Color(0.7, 0.7, 0.65, 1)
@@ -68,9 +68,8 @@ script = ExtResource("3_world")
 position = Vector3(-10, -3, -8)
 Size = Vector3(20, 12, 16)
 
-[node name="RoomMaterial" type="Node" parent="VAWorld"]
+[node name="Room" type="Node" parent="VAWorld"]
 script = ExtResource("4_custommaterial")
-MaterialName = "room"
 AbsorptionLF = 0.1
 AbsorptionHF = 0.15
 Scattering = 0.3

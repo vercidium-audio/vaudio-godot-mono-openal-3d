@@ -1,9 +1,10 @@
+# AI-created
+
 extends "res://scenarios/lib/scenario.gd"
 
 # World bounds rules for raytraced sources, with the bounds shrunk to end at x = 0 like world_bounds.gd so the scene source's side is outside. With emitters_outside_the_world_are_muffled on, a non-looping source outside doesn't play, a playing source that leaves stops, and a looping source or stream waits outside and resumes inside. With it off, sources outside play clear with no reverb
 
 const SEED := 20261109
-const AL_FORMAT_MONO16 := 4353
 const FREQUENCY := 44100
 
 # Frames to give a source the chance to (wrongly) start
@@ -22,6 +23,7 @@ var baseline := 0
 
 func _init() -> void:
 	scene = REVERB_ROOM
+	backend_smoke = true
 	timeout_seconds = 180.0
 
 func setup() -> void:
@@ -37,7 +39,7 @@ func setup() -> void:
 	inside.x = -inside.x
 
 	await wait_raytraced_by_listener(root.source)
-	baseline = await wait_grouped_eax_baseline()
+	baseline = await wait_grouped_reverb_baseline()
 
 func run() -> void:
 	VA.set_value(root.world, "emitters_outside_the_world_are_muffled", true)
@@ -206,7 +208,7 @@ func check_stream() -> void:
 	root.add_child(stream)
 	nodes.append(stream)
 
-	check(VA.open_stream(stream, AL_FORMAT_MONO16, FREQUENCY), "open_stream outside the bounds failed")
+	check(VA.open_stream(stream, VA.PCM_MONO16, FREQUENCY), "open_stream outside the bounds failed")
 	check(VA.is_stream_open(stream), "stream opened outside the bounds isn't open")
 	await wait_frames(WAIT_FRAMES)
 	check(not VA.is_playing(stream), "stream opened outside the bounds is playing")
@@ -253,7 +255,7 @@ func check_setting_off() -> void:
 	check(VA.is_playing(root.source), "unclamped source outside stopped with emitters_outside_the_world_are_muffled off")
 	check(not VA.has_reverb(root.source), "source outside the bounds still has a reverb effect")
 
-	# New sources outside play straight away, without waiting for their own grouped EAX, and get reverb once raytraced inside
+	# New sources outside play straight away, without waiting for their own grouped reverb, and get reverb once raytraced inside
 	var played := add_source("OffPlayed", outside, false, false)
 	var once := add_source("OffRaytraceOnce", outside, true, true)
 	VA.set_value(once, "raytrace_once", true)
@@ -288,7 +290,7 @@ func teardown() -> void:
 			node.queue_free()
 
 	# The freed sources' reverb tails linger, which would skew the next scenario's baseline
-	await wait_grouped_eax_count(baseline)
+	await wait_grouped_reverb_count(baseline)
 
 # Signed 16-bit mono 440 Hz sine wave, little endian
 func sine_wave(seconds: float) -> PackedByteArray:

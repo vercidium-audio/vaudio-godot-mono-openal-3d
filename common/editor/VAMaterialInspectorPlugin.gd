@@ -1,3 +1,5 @@
+# AI-created
+
 @tool
 extends EditorInspectorPlugin
 
@@ -7,7 +9,7 @@ var VAWorld: Script
 func _init() -> void:
 	VAWorld = load("%s/world/VAWorld.cs" % _addon_root())
 
-# "res://addons/vaudio-godot-mono-openal-2d/common/editor/<this>.gd" -> ".../-2d"
+# "res://addons/vaudio-godot-mono-2d/common/editor/<this>.gd" -> ".../-2d"
 func _addon_root() -> String:
 	return get_script().resource_path.get_base_dir().get_base_dir().get_base_dir()
 
@@ -213,7 +215,7 @@ func _find_custom_materials(node: Node) -> Array:
 
 func _find_custom_materials_recursive(node: Node, names: Array):
 	if node is VACustomMaterial:
-		names.append(node.MaterialName)
+		names.append(String(node.name))
 
 	for child in node.get_children():
 		_find_custom_materials_recursive(child, names)

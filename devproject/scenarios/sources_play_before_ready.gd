@@ -1,3 +1,5 @@
+# AI-created
+
 extends "res://scenarios/lib/scenario.gd"
 
 # play() called on a VASource or VASourceLeech before its emitter has been raytraced waits, and starts once it's ready to play, instead of being dropped. stop() cancels the waiting play
@@ -12,10 +14,11 @@ var baseline := 0
 
 func _init() -> void:
 	scene = REVERB_ROOM
+	backend_smoke = true
 
 func setup() -> void:
 	await wait_raytraced_by_listener(root.source)
-	baseline = await wait_grouped_eax_baseline()
+	baseline = await wait_grouped_reverb_baseline()
 
 func run() -> void:
 	await check_source()
@@ -65,4 +68,4 @@ func teardown() -> void:
 			node.queue_free()
 
 	# The freed sources' reverb tails linger, which would skew the next scenario's baseline
-	await wait_grouped_eax_count(baseline)
+	await wait_grouped_reverb_count(baseline)

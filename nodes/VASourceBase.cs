@@ -1,6 +1,8 @@
-namespace vaudio_godot_mono_openal;
+// Human-created
 
-// Carries the base type for VASource - the rest of the class is in common/nodes/.
+namespace vaudio_godot_mono;
+
+// Scenes reference this file, so don't move it . The rest is in common/nodes/
 [Tool]
 [GlobalClass]
 public partial class VASource : VARaytracedSource

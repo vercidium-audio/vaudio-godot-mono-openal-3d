@@ -1,4 +1,6 @@
-namespace vaudio_godot_mono_openal;
+// Human-created
+
+namespace vaudio_godot_mono;
 
 public partial class VARaytracedSource
 {
@@ -45,8 +47,8 @@ public partial class VARaytracedSource
     public float GainLF => emitter?.GainLF ?? 0;
     public float GainHF => emitter?.GainHF ?? 0;
 
-    // Index into VAWorld's grouped EAX list, or -1 if this source doesn't contribute to it (yet)
-    public int GroupedEAXIndex => emitter?.GroupedEAXIndex ?? -1;
+    // Index into VAWorld's grouped reverb list, or -1 if this source doesn't contribute to it (yet)
+    public int GroupedReverbIndex => emitter?.GroupedReverbIndex ?? -1;
 
     // Set while waiting for a VAWorld to appear. _ExitTree cancels the pending retry if this node leaves the tree before one is found.
     Action cancelWaitForVAWorld;
@@ -103,7 +105,7 @@ public partial class VARaytracedSource
             MaxVolume = MaxVolume,
             MaxEchogramTime = MaxEchogramTime,
             EchogramGranularity = EchogramGranularity,
-            AffectsGroupedEAX = AffectsGroupedEAX,
+            AffectsGroupedReverb = AffectsGroupedReverb,
             KeepReverbTailAlive = KeepReverbTailAlive,
             UseListenerReverb = UseListenerReverb,
             HasRelativeReverb = false,
@@ -166,7 +168,11 @@ public partial class VARaytracedSource
             return;
 
         // Read from the listener rather than the child VAEmitter, which processes after this node. The effect is null if it casts no reverb rays
-        effect = vercidiumAudio.GetReverbEffect(emitter);
+        reverbEffect = vercidiumAudio.GetReverbEffect(emitter);
+
+        // A raytrace-once source has left the listener's targets, so it keeps its last filter
+        if (!IsRaytracedByListener)
+            return;
 
         var vaudioFilter = vercidiumAudio.listener.GetTargetFilter(emitter);
         UpdateFilter(vaudioFilter.GainLF, vaudioFilter.GainHF, true);

@@ -1,4 +1,6 @@
-namespace vaudio_godot_mono_openal;
+// Human-created
+
+namespace vaudio_godot_mono;
 
 public partial class VARaytracedSource
 {
@@ -121,20 +123,20 @@ public partial class VARaytracedSource
         }
     }
 
-    bool _AffectsGroupedEAX = true;
+    bool _AffectsGroupedReverb = true;
     /// <summary>
-    /// Controls whether this Emitter's EAX is blended to produced grouped EAX. Set this to false for listener emitters
+    /// Controls whether this Emitter's reverb is blended to produced grouped reverb. Set this to false for listener emitters
     /// </summary>
     [Export]
-    public bool AffectsGroupedEAX
+    public bool AffectsGroupedReverb
     {
-        get => _AffectsGroupedEAX;
+        get => _AffectsGroupedReverb;
         set
         {
-            _AffectsGroupedEAX = value;
+            _AffectsGroupedReverb = value;
 
             if (emitter != null)
-                emitter.AffectsGroupedEAX = value;
+                emitter.AffectsGroupedReverb = value;
         }
     }
 
@@ -350,7 +352,7 @@ public partial class VARaytracedSource
     [ExportGroup("Clustering")]
 
     bool _ClusteringEnabled = false;
-    /// <summary>Whether this source can share its rays with other nearby sources that also have clustering enabled. Sources in a cluster share the same reverb, EAX and ambience results</summary>
+    /// <summary>Whether this source can share its rays with other nearby sources that also have clustering enabled. Sources in a cluster share the same reverb and ambience results</summary>
     [Export]
     public bool ClusteringEnabled
     {

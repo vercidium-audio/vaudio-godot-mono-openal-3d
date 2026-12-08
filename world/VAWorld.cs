@@ -1,17 +1,9 @@
-namespace vaudio_godot_mono_openal;
+// Human-created
 
-// All dimension-specific VAWorld logic lives in common/world/*.cs.
-// This file only pins the Godot base type for the 3D addon
+namespace vaudio_godot_mono;
+
+// Scenes reference this file, so don't move it . The rest is in common/world/
 [Tool]
 public partial class VAWorld : Node3D
 {
-    public static void RefreshOutputDeviceList() => ALManager.RefreshDeviceLists();
-
-    // ALManager is a plain C# class, so expose its HRTF functions to GDScript here
-    public static string[] GetAvailableHrtfs() => ALManager.GetAvailableHrtfs().ToArray();
-    public static bool SetHrtf(string name) => ALManager.SetHrtf(name);
-    public static string GetHrtf() => ALManager.GetHrtf();
-    public static string GetActiveHrtf() => ALManager.GetActiveHrtf();
-    public static bool SetHrtfEnabled(bool value) => ALManager.SetHrtfEnabled(value);
-    public static bool GetHrtfEnabled() => ALManager.GetHrtfEnabled();
 }

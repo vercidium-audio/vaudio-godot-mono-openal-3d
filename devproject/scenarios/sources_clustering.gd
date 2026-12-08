@@ -1,6 +1,8 @@
+# AI-created
+
 extends "res://scenarios/lib/scenario.gd"
 
-# Spawns a tight group of sources behind a partly transmissive brick partition, then turns on clustering (sources share rays) and target clustering (the listener groups them). Clustered sources must end up with identical muffling and the same grouped EAX slot
+# Spawns a tight group of sources behind a partly transmissive brick partition, then turns on clustering (sources share rays) and target clustering (the listener groups them). Clustered sources must end up with identical muffling and the same grouped reverb slot
 
 const BRICK := 1
 const GROUP_SIZE := 4
@@ -11,14 +13,14 @@ var partition: Node
 var spawned: Array[Node] = []
 var original_target_clustering: bool
 var original_target_distance: float
-var baseline_eax := 0
+var baseline_reverb := 0
 
 func _init() -> void:
 	scene = REVERB_ROOM
 
 func setup() -> void:
 	await wait_raytraced_by_listener(root.source)
-	baseline_eax = await wait_grouped_eax_baseline()
+	baseline_reverb = await wait_grouped_reverb_baseline()
 	original_target_clustering = VA.get_value(root.listener, "target_clustering_enabled")
 	original_target_distance = VA.get_value(root.listener, "target_clustering_distance")
 
@@ -49,10 +51,10 @@ func run() -> void:
 	for i in range(1, GROUP_SIZE):
 		check(clustered[i] == clustered[0], "%s muffling (%.4f, %.4f) differs from %s (%.4f, %.4f) with target clustering on" % [spawned[i].name, clustered[i].x, clustered[i].y, spawned[0].name, clustered[0].x, clustered[0].y])
 
-	var index := VA.grouped_eax_index(spawned[0])
+	var index := VA.grouped_reverb_index(spawned[0])
 	check(index >= 0, "%s isn't grouped with clustering on" % spawned[0].name)
 	for source in spawned:
-		check(VA.grouped_eax_index(source) == index, "%s has grouped EAX index %d, expected the cluster's %d" % [source.name, VA.grouped_eax_index(source), index])
+		check(VA.grouped_reverb_index(source) == index, "%s has grouped reverb index %d, expected the cluster's %d" % [source.name, VA.grouped_reverb_index(source), index])
 
 	# Turning clustering back off must hand each source its own results again without errors
 	set_clustering(false)
@@ -85,7 +87,7 @@ func measure_group(label: String, banner: String) -> Array[Vector2]:
 	var gains: Array[Vector2] = []
 	for source in spawned:
 		var muffling := Vector2(VA.muffling_lf(source), VA.muffling_hf(source))
-		print("[devproject] %s, %s -> muffling LF %.4f HF %.4f, grouped EAX index %d" % [label, source.name, muffling.x, muffling.y, VA.grouped_eax_index(source)])
+		print("[devproject] %s, %s -> muffling LF %.4f HF %.4f, grouped reverb index %d" % [label, source.name, muffling.x, muffling.y, VA.grouped_reverb_index(source)])
 		gains.append(muffling)
 	return gains
 
@@ -106,5 +108,5 @@ func teardown() -> void:
 	spawned.clear()
 	partition.queue_free()
 	override.queue_free()
-	# Freed sources stay in the grouped EAX blend until their reverb tails end, so wait for that or the next scenario's baseline is wrong
-	await wait_grouped_eax_count(baseline_eax)
+	# Freed sources stay in the grouped reverb blend until their reverb tails end, so wait for that or the next scenario's baseline is wrong
+	await wait_grouped_reverb_count(baseline_reverb)

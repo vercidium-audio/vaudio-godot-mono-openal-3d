@@ -1,30 +1,9 @@
-namespace vaudio_godot_mono_openal;
+// Human-created
+
+namespace vaudio_godot_mono;
 
 public partial class VASource
 {
-    private bool _wasPlayingBeforeDeviceDestroyed = false;
-
-    public override void _EnterTree()
-    {
-        base._EnterTree();
-
-        if (!Engine.IsEditorHint())
-        {
-            // Register for a callback to re-play sounds when changing devices
-            RegisterDeviceRecreatedCallback(OnDeviceRecreated);
-        }
-    }
-
-    void OnDeviceRecreated()
-    {
-        // Re-play if we were playing before the device was destroyed
-        if (_wasPlayingBeforeDeviceDestroyed)
-        {
-            _wasPlayingBeforeDeviceDestroyed = false;
-            Play();
-        }
-    }
-
     public override void CreateEmitter()
     {
         base.CreateEmitter();
@@ -88,30 +67,5 @@ public partial class VASource
 
         if (!Engine.IsEditorHint())
             PlayIfPending();
-    }
-
-    public override void OnDeviceDestroyed()
-    {
-        // Track if we were playing so we can re-play after device recreation
-        _wasPlayingBeforeDeviceDestroyed = playback.AutoplayDone && Looping;
-
-        // Reset played state since sources are being destroyed
-        playback.AutoplayDone = false;
-
-        base.OnDeviceDestroyed();
-    }
-
-    public override void _ExitTree()
-    {
-        if (Engine.IsEditorHint())
-        {
-            base._ExitTree();
-            return;
-        }
-
-        // Unregister the device recreated callback (only registered when not in editor)
-        ALManager.UnregisterDeviceRecreatedCallback(OnDeviceRecreated);
-
-        base._ExitTree();
     }
 }

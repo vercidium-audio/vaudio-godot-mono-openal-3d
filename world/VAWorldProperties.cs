@@ -1,7 +1,8 @@
-using Godot.Collections;
-using OpenAL;
+// AI-created
 
-namespace vaudio_godot_mono_openal;
+using Godot.Collections;
+
+namespace vaudio_godot_mono;
 
 public partial class VAWorld
 {
@@ -256,7 +257,7 @@ public partial class VAWorld
     }
 
 
-    [ExportGroup("OpenAL")]
+    [ExportGroup("Audio Backend")]
 
     float _MasterVolume = 1;
     /// <summary>
@@ -271,26 +272,41 @@ public partial class VAWorld
         {
             _MasterVolume = MathF.Max(0, value);
 
-            if (ALManager.Initialised)
-                ALManager.MasterVolume = _MasterVolume;
+            VAAudioBackend.MasterVolume = _MasterVolume;
         }
     }
 
-    ALDistanceModel _DistanceModel = ALDistanceModel.InverseDistance;
+    VADistanceModel _DistanceModel = VADistanceModel.InverseClamped;
     /// <summary>
-    /// OpenAL distance attenuation model. 
+    /// How sounds fade with distance, between each source's reference and max distance.
     /// If multiple VAWorlds exist, the last one to set this wins.
     /// </summary>
     [Export]
-    public ALDistanceModel DistanceModel
+    public VADistanceModel DistanceModel
     {
         get => _DistanceModel;
         set
         {
             _DistanceModel = value;
 
-            if (ALManager.Initialised)
-                ALManager.DistanceModel = _DistanceModel;
+            VAAudioBackend.DistanceModel = _DistanceModel;
+        }
+    }
+
+    float _DopplerScale = 1;
+    /// <summary>
+    /// Scales the doppler pitch shift of moving sources and listeners. 0 turns doppler off.
+    /// If multiple VAWorlds exist, the last one to set this wins.
+    /// </summary>
+    [Export(PropertyHint.Range, "0.0,4.0,0.01,or_greater")]
+    public float DopplerScale
+    {
+        get => _DopplerScale;
+        set
+        {
+            _DopplerScale = MathF.Max(0, value);
+
+            VAAudioBackend.DopplerScale = _DopplerScale;
         }
     }
 
@@ -298,7 +314,7 @@ public partial class VAWorld
     /// <summary>
     /// When true, you'll only hear reverb - use for debugging.
     /// If multiple VAWorlds exist, the last one to set this wins.
-    /// Each source also has its own <see cref="ALSource.ReverbOnly"/>.
+    /// Each source also has its own <see cref="VAPlayer.ReverbOnly"/>.
     /// </summary>
     [Export]
     public bool ReverbOnly
@@ -308,8 +324,7 @@ public partial class VAWorld
         {
             _ReverbOnly = value;
 
-            if (ALManager.Initialised)
-                ALManager.ReverbOnly = _ReverbOnly;
+            VAAudioBackend.ReverbOnly = _ReverbOnly;
         }
     }
 
@@ -317,21 +332,21 @@ public partial class VAWorld
 
     [ExportGroup("Reverb")]
 
-    int _MaximumGroupedEAXCount = 3;
+    int _MaximumGroupedReverbCount = 3;
     /// <summary>
-    /// The maximum number of grouped EAX reverb properties created for all emitters. Higher values increase accuracy but are more expensive to run
+    /// The maximum number of grouped reverb properties created for all emitters. Higher values increase accuracy but are more expensive to run
     /// </summary>
     /// <exception cref="ArgumentException">Thrown if &lt; 1</exception>
     [Export]
-    public int MaximumGroupedEAXCount
+    public int MaximumGroupedReverbCount
     {
-        get => _MaximumGroupedEAXCount;
+        get => _MaximumGroupedReverbCount;
         set
         {
-            _MaximumGroupedEAXCount = Math.Max(0, value);
+            _MaximumGroupedReverbCount = Math.Max(0, value);
 
             if (world != null)
-                world.MaximumGroupedEAXCount = _MaximumGroupedEAXCount;
+                world.MaximumGroupedReverbCount = _MaximumGroupedReverbCount;
         }
     }
 
@@ -341,7 +356,7 @@ public partial class VAWorld
     float _MetersPerUnit = 1;
     /// <summary>
     /// Gets meters per world unit. Affects air absorption and reverb calculation.
-    /// Also affects OpenAL's own air-absorption and reverb decay math.
+    /// Also passed to the audio backend, for its own distance and doppler calculations.
     /// If multiple VAWorlds exist, the last one to set this wins.
     /// </summary>
     /// <exception cref="ArgumentException">Thrown if NaN, infinity or &lt;= 0</exception>
@@ -356,8 +371,7 @@ public partial class VAWorld
             if (world != null)
                 world.MetersPerUnit = _MetersPerUnit;
 
-            if (ALManager.Initialised)
-                ALManager.MetersPerUnit = _MetersPerUnit;
+            VAAudioBackend.MetersPerUnit = _MetersPerUnit;
         }
     }
 
@@ -365,7 +379,7 @@ public partial class VAWorld
 
     /// <summary>
     /// Speed of sound in seconds per meter. Affects reverb calculation.
-    /// Also affects OpenAL's own Doppler calculation.    
+    /// Also passed to the audio backend, for its own doppler calculation.
     /// If multiple VAWorlds exist, the last one to set this wins.
     /// </summary>
     /// <exception cref="ArgumentException">Thrown if NaN, infinity or &lt;= 0</exception>
@@ -380,8 +394,7 @@ public partial class VAWorld
             if (world != null)
                 world.InverseSpeedOfSound = 1.0f / _SpeedOfSound;
 
-            if (ALManager.Initialised)
-                ALManager.SpeedOfSound = _SpeedOfSound;
+            VAAudioBackend.SpeedOfSound = _SpeedOfSound;
         }
     }
 
@@ -432,7 +445,7 @@ public partial class VAWorld
 
     float _ReferenceFrequencyLF = 300;
     /// <summary>
-    /// Low-frequency reference (Hz) for air absorption, reverb, and material scattering
+    /// Low-frequency reference (Hz) for air absorption, reverb, material scattering, and muffling (FMOD only)
     /// </summary>
     /// <exception cref="ArgumentException">Thrown if NaN, infinity or &lt;= 0</exception>
     [Export(PropertyHint.Range, "0.0001,1000,1,or_greater")]
@@ -445,12 +458,14 @@ public partial class VAWorld
 
             if (world != null)
                 world.ReferenceFrequencyLF = _ReferenceFrequencyLF;
+
+            VAAudioBackend.ReferenceFrequencyLF = _ReferenceFrequencyLF;
         }
     }
 
     float _ReferenceFrequencyHF = 4000;
     /// <summary>
-    /// High-frequency reference (Hz) for air absorption, reverb, and material scattering
+    /// High-frequency reference (Hz) for air absorption, reverb, material scattering, and muffling (FMOD only)
     /// </summary>
     /// <exception cref="ArgumentException">Thrown if NaN, infinity or &lt;= 0</exception>
     [Export(PropertyHint.Range, "0.0001,20000,1,or_greater")]
@@ -463,6 +478,8 @@ public partial class VAWorld
 
             if (world != null)
                 world.ReferenceFrequencyHF = _ReferenceFrequencyHF;
+
+            VAAudioBackend.ReferenceFrequencyHF = _ReferenceFrequencyHF;
         }
     }
 

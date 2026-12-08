@@ -1,3 +1,5 @@
+# AI-created
+
 extends "res://scenarios/lib/scenario.gd"
 
 # Reassigning a looping source's streams stops whatever was playing, like AudioStreamPlayer.set_stream(). Then clears the streams array in place while the new stream plays, which skips the setter, so playing again drops the decoded buffer while a voice still has it attached - stop() must then release it without an alDeleteBuffers error
@@ -10,10 +12,11 @@ var baseline := 0
 
 func _init() -> void:
 	scene = REVERB_ROOM
+	backend_smoke = true
 
 func setup() -> void:
 	await wait_raytraced_by_listener(root.source)
-	baseline = await wait_grouped_eax_baseline()
+	baseline = await wait_grouped_reverb_baseline()
 
 func run() -> void:
 	source = spawn_source("Swapped", root.source.position, SEED)
@@ -43,7 +46,7 @@ func teardown() -> void:
 		source.queue_free()
 
 	# The freed source's reverb tail lingers, which would skew the next scenario's baseline
-	await wait_grouped_eax_count(baseline)
+	await wait_grouped_reverb_count(baseline)
 
 # 16-bit mono 440 Hz sine wave - the source's own looping flag loops it in OpenAL
 func sine_wave(seconds: float) -> AudioStreamWAV:

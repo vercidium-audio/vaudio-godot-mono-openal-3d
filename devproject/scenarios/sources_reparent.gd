@@ -1,3 +1,5 @@
+# AI-created
+
 extends "res://scenarios/lib/scenario.gd"
 
 # Reparents a playing source under a pivot on the far side of a sealed brick partition, moves the pivot to the listener's side and back, then reparents the source back to the scene root. The source has to keep playing and being raytraced through each exit/enter, and follow its new parent's transform
@@ -8,15 +10,16 @@ const POSITION_TOLERANCE := 0.01
 var partition: Node
 var pivot: Node
 var rider: Node
-var baseline_eax := 0
+var baseline_reverb := 0
 
 func _init() -> void:
 	scene = REVERB_ROOM
+	backend_smoke = true
 
 func setup() -> void:
 	partition = DIM.add_reverb_room_partition(root, "brick")
 	await wait_raytraced_by_listener(root.source)
-	baseline_eax = await wait_grouped_eax_baseline()
+	baseline_reverb = await wait_grouped_reverb_baseline()
 	pivot = DIM.add_pivot(root, root.source.position)
 	rider = spawn_source("Rider", root.source.position, SEED)
 	await wait_raytraced_by_listener(rider)
@@ -79,4 +82,4 @@ func teardown() -> void:
 		rider.queue_free()
 	pivot.queue_free()
 	partition.queue_free()
-	await wait_grouped_eax_count(baseline_eax)
+	await wait_grouped_reverb_count(baseline_reverb)

@@ -1,7 +1,9 @@
+# AI-created
+
 @tool
 extends EditorNode3DGizmoPlugin
 
-const VAWorld = preload("res://addons/vaudio-godot-mono-openal-3d/world/VAWorld.cs")
+const VAWorld = preload("res://addons/vaudio-godot-mono-3d/world/VAWorld.cs")
 
 enum BoundsHandle { MAX_X, MAX_Y, MAX_Z, MIN_X, MIN_Y, MIN_Z }
 

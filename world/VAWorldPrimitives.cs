@@ -1,4 +1,6 @@
-namespace vaudio_godot_mono_openal;
+// AI-created
+
+namespace vaudio_godot_mono;
 
 public partial class VAWorld
 {
@@ -94,10 +96,8 @@ public partial class VAWorld
     void RemovePrimitive(Node node, bool recursive)
     {
         // When a node is removed from the scene, remove it from the raytracing simulation too
-        if (node.HasMeta(PRIMITIVE_META_KEY))
+        if (TakePrimitiveRef(node, out var wrapper))
         {
-            var wrapper = node.GetMeta(PRIMITIVE_META_KEY).As<VAPrimitiveRef>();
-
             // QueueFree() only deletes the watcher at the end of the frame, and the node may still move before then (e.g. RebuildPrimitives), so stop it updating the primitive removed below
             if (wrapper.Watcher != null)
             {
@@ -106,14 +106,11 @@ public partial class VAWorld
                 wrapper.Watcher = null;
             }
 
-            if (wrapper.ShapeCallable is Callable shapeCallable && node is CollisionShape3D cs && cs.Shape != null)
-                if (cs.Shape.IsConnected(Resource.SignalName.Changed, shapeCallable))
-                    cs.Shape.Disconnect(Resource.SignalName.Changed, shapeCallable);
+            wrapper.DisconnectChanged();
 
             world.RemovePrimitive(wrapper.Primitive);
             ReleaseSharedMesh(wrapper.SharedGeometry as SharedMesh);
             wrapper.SharedGeometry = null;
-            node.RemoveMeta(PRIMITIVE_META_KEY);
         }
 
         if (recursive)
@@ -141,7 +138,7 @@ public partial class VAWorld
         Debug.Assert(material != vaudio.MaterialType.Air);
 
         // Skip if it's already been added to the raytracing simulation
-        if (csgBox.HasMeta(PRIMITIVE_META_KEY))
+        if (HasPrimitive(csgBox))
         {
             Debug.Assert(false);
             return;
@@ -158,7 +155,7 @@ public partial class VAWorld
 
         world.AddPrimitive(prim);
 
-        csgBox.SetMeta(PRIMITIVE_META_KEY, AttachWatcher(csgBox, prim, () =>
+        SetPrimitiveRef(csgBox, AttachWatcher(csgBox, prim, () =>
         {
             var updatedTransform = RemoveScale(csgBox.GlobalTransform, out var updatedScale);
 
@@ -172,7 +169,7 @@ public partial class VAWorld
         Debug.Assert(material != vaudio.MaterialType.Air);
 
         // Skip if it's already been added to the raytracing simulation
-        if (csgCylinder.HasMeta(PRIMITIVE_META_KEY))
+        if (HasPrimitive(csgCylinder))
         {
             Debug.Assert(false);
             return;
@@ -207,7 +204,7 @@ public partial class VAWorld
 
         world.AddPrimitive(prim);
 
-        csgCylinder.SetMeta(PRIMITIVE_META_KEY, AttachWatcher(csgCylinder, prim, () =>
+        SetPrimitiveRef(csgCylinder, AttachWatcher(csgCylinder, prim, () =>
         {
             if (prim is vaudio.ConePrimitive conePrim)
             {
@@ -231,7 +228,7 @@ public partial class VAWorld
         Debug.Assert(material != vaudio.MaterialType.Air);
 
         // Skip if it's already been added to the raytracing simulation
-        if (csgSphere.HasMeta(PRIMITIVE_META_KEY))
+        if (HasPrimitive(csgSphere))
         {
             Debug.Assert(false);
             return;
@@ -248,7 +245,7 @@ public partial class VAWorld
 
         world.AddPrimitive(prim);
 
-        csgSphere.SetMeta(PRIMITIVE_META_KEY, AttachWatcher(csgSphere, prim, () =>
+        SetPrimitiveRef(csgSphere, AttachWatcher(csgSphere, prim, () =>
         {
             prim.center = ToVAudio(csgSphere.GlobalTransform.Origin);
             prim.radius = csgSphere.Radius;
@@ -260,7 +257,7 @@ public partial class VAWorld
         Debug.Assert(material != vaudio.MaterialType.Air);
 
         // Skip if it's already been added to the raytracing simulation
-        if (csgPolygon.HasMeta(PRIMITIVE_META_KEY))
+        if (HasPrimitive(csgPolygon))
         {
             Debug.Assert(false);
             return;
@@ -294,7 +291,7 @@ public partial class VAWorld
 
         world.AddPrimitive(prim);
 
-        csgPolygon.SetMeta(PRIMITIVE_META_KEY, AttachWatcher(csgPolygon, prim, () =>
+        SetPrimitiveRef(csgPolygon, AttachWatcher(csgPolygon, prim, () =>
         {
             prim.transform = ToVAudio(csgPolygon.GlobalTransform);
         }));
@@ -305,7 +302,7 @@ public partial class VAWorld
         Debug.Assert(material != vaudio.MaterialType.Air);
 
         // Skip if it's already been added to the raytracing simulation
-        if (csgMesh.HasMeta(PRIMITIVE_META_KEY))
+        if (HasPrimitive(csgMesh))
         {
             Debug.Assert(false);
             return;
@@ -330,7 +327,7 @@ public partial class VAWorld
 
         world.AddPrimitive(prim);
 
-        csgMesh.SetMeta(PRIMITIVE_META_KEY, AttachWatcher(csgMesh, prim, () =>
+        SetPrimitiveRef(csgMesh, AttachWatcher(csgMesh, prim, () =>
         {
             prim.transform = ToVAudio(csgMesh.GlobalTransform);
         }));
@@ -341,7 +338,7 @@ public partial class VAWorld
         Debug.Assert(material != vaudio.MaterialType.Air);
 
         // Skip if it's already been added to the raytracing simulation
-        if (collisionShape.HasMeta(PRIMITIVE_META_KEY))
+        if (HasPrimitive(collisionShape))
         {
             Debug.Assert(false);
             return;
@@ -468,23 +465,19 @@ public partial class VAWorld
             var wrapper = AttachWatcher(collisionShape, prim, update);
             wrapper.SharedGeometry = sharedMesh;
 
-            // Editing the shape resource (size, radius, points etc) doesn't move the node, so the watcher won't see it
-            Action onShapeChanged = prim is vaudio.MeshPrimitive ? () => RebuildCollisionShapePrimitive(collisionShape) : update;
-            var callable = Callable.From(onShapeChanged);
-            shape.Connect(Resource.SignalName.Changed, callable);
-            wrapper.ShapeCallable = callable;
+            wrapper.ConnectChanged(shape, prim is vaudio.MeshPrimitive ? () => RebuildCollisionShapePrimitive(collisionShape) : update);
 
-            collisionShape.SetMeta(PRIMITIVE_META_KEY, wrapper);
+            SetPrimitiveRef(collisionShape, wrapper);
         }
     }
 
     // Mesh triangles are baked into the shared mesh when it's created, so recreate it from scratch. Every node using this shape gets the Changed signal, the first one invalidates the stale shared mesh and the rest pick up its replacement
     void RebuildCollisionShapePrimitive(CollisionShape3D collisionShape)
     {
-        if (!collisionShape.HasMeta(PRIMITIVE_META_KEY))
+        if (!HasPrimitive(collisionShape))
             return;
 
-        var wrapper = collisionShape.GetMeta(PRIMITIVE_META_KEY).As<VAPrimitiveRef>();
+        var wrapper = GetPrimitiveRef(collisionShape);
         var material = wrapper.Primitive.material;
         InvalidateSharedMesh(wrapper.SharedGeometry as SharedMesh);
         RemovePrimitive(collisionShape, false);
@@ -564,7 +557,7 @@ public partial class VAWorld
         Debug.Assert(material != vaudio.MaterialType.Air);
 
         // Skip if it's already been added to the raytracing simulation
-        if (meshInstance.HasMeta(PRIMITIVE_META_KEY))
+        if (HasPrimitive(meshInstance))
         {
             Debug.Assert(false);
             return;
@@ -592,7 +585,20 @@ public partial class VAWorld
         });
 
         wrapper.SharedGeometry = sharedMesh;
-        meshInstance.SetMeta(PRIMITIVE_META_KEY, wrapper);
+        wrapper.ConnectChanged(mesh, () => RebuildMeshInstancePrimitive(meshInstance, material, useFlatTransmission));
+        SetPrimitiveRef(meshInstance, wrapper);
+    }
+
+    // Like RebuildCollisionShapePrimitive, for an edited Mesh resource (e.g. a BoxMesh's size)
+    void RebuildMeshInstancePrimitive(MeshInstance3D meshInstance, vaudio.MaterialType material, bool useFlatTransmission)
+    {
+        if (!HasPrimitive(meshInstance))
+            return;
+
+        var wrapper = GetPrimitiveRef(meshInstance);
+        InvalidateSharedMesh(wrapper.SharedGeometry as SharedMesh);
+        RemovePrimitive(meshInstance, false);
+        CreateVAudioPrimitive(meshInstance, material, useFlatTransmission);
     }
 
     // A vaudio Mesh built once per Godot Mesh/Shape3D resource and shared by every MeshPrimitive created from it. Stored on the world rather than as resource metadata, since a vaudio Mesh can only belong to one World
@@ -603,7 +609,7 @@ public partial class VAWorld
         public int ReferenceCount;
     }
 
-    // Keyed by the resource's instance id. Runtime edits to a Mesh resource (e.g. ArrayMesh surfaces) aren't detected, so nodes keep its old triangles until they're re-added
+    // Keyed by the resource's instance id. An edited Mesh or Shape3D resource emits changed, and each node using it rebuilds its primitive
     readonly Dictionary<ulong, SharedMesh> sharedMeshes = [];
 
     delegate List<vaudio.Vector> ReadTriangles(out vaudio.Vector min, out vaudio.Vector max);

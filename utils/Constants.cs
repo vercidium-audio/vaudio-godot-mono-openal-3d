@@ -1,10 +1,10 @@
-global using static vaudio_godot_mono_openal.Logger;
+// Human-created
+
+global using static vaudio_godot_mono.Logger;
 
 global using System;
 global using System.Collections.Generic;
 global using System.Diagnostics;
-global using OpenAL;
-global using OpenAL.managed;
 global using Godot;
 
-namespace vaudio_godot_mono_openal;
+namespace vaudio_godot_mono;
