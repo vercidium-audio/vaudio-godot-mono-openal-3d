@@ -47,21 +47,20 @@ const DEBUGGER_PLUGIN_SINGLETON_NAME = "VADebuggerPlugin"
 
 func _enter_tree():
 	var icon = preload("res://addons/vaudio-godot-mono-3d/icons/vercidium.svg")
-	var iconPlayer = preload("res://addons/vaudio-godot-mono-3d/icons/vercidium_player.svg")
 
 	add_custom_type("VAEmitter", "Node3D", VAEmitter, icon)
 	add_custom_type("VAListener", "Node3D", VAListener, icon)
 
-	add_custom_type("VAPlayer", "Node", VAPlayer, iconPlayer)
-	add_custom_type("VAPlayer3D", "Node3D", VAPlayer3D, iconPlayer)
-	add_custom_type("VAStreamSource", "Node3D", VAStreamSource, iconPlayer)
-	add_custom_type("VAInputStreamSource", "Node3D", VAInputStreamSource, iconPlayer)
-	add_custom_type("VANetworkedStreamSource", "Node3D", VANetworkedStreamSource, iconPlayer)
-	add_custom_type("VASource", "Node3D", VASource, iconPlayer)
-	add_custom_type("VASourceLeech", "Node3D", VASourceLeech, iconPlayer)
+	add_custom_type("VAPlayer", "Node", VAPlayer, icon)
+	add_custom_type("VAPlayer3D", "Node3D", VAPlayer3D, icon)
+	add_custom_type("VAStreamSource", "Node3D", VAStreamSource, icon)
+	add_custom_type("VAInputStreamSource", "Node3D", VAInputStreamSource, icon)
+	add_custom_type("VANetworkedStreamSource", "Node3D", VANetworkedStreamSource, icon)
+	add_custom_type("VASource", "Node3D", VASource, icon)
+	add_custom_type("VASourceLeech", "Node3D", VASourceLeech, icon)
 
-	add_custom_type("VASourceRelative", "Node", VASourceRelative, iconPlayer)
-	add_custom_type("VASourceAmbient", "Node", VASourceAmbient, iconPlayer)
+	add_custom_type("VASourceRelative", "Node", VASourceRelative, icon)
+	add_custom_type("VASourceAmbient", "Node", VASourceAmbient, icon)
 
 	add_custom_type("VAVisualisation", "Node3D", VAVisualisation, icon)
 	add_custom_type("VAWorld", "Node3D", VAWorld, icon)
