@@ -14,7 +14,7 @@ For Standard Godot (not C#), please use [this plugin](https://github.com/vercidi
 
 ## Requirements
 
-This repository requires Vercidium Audio v1.12.0 and either OpenAL Soft or FMOD:
+This repository requires Vercidium Audio v1.12.1 and either OpenAL Soft or FMOD:
 - Vercidium Audio SDK from [vercidium.com](https://vercidium.com)
 - OpenAL Soft 1.25.2 from [github.com/kcat/openal-soft](https://github.com/kcat/openal-soft/releases/tag/1.25.2). Linux, Mac and ARM64 libraries are available in the latest [Releases](/releases)
 - FMOD Engine 2.03.x from [fmod.com/download](https://www.fmod.com/download)
